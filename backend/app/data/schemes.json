@@ -1,0 +1,158 @@
+{
+  "_meta": {
+    "note": "Illustrative seed rules for the subsidy navigator. Only the two Silk Samagra-2 funding splits (General 50:25:25, SC/ST 65:25:10) come from the project brief, interpreted as Centre:State:Beneficiary. Every other threshold, component and the empty funding patterns are placeholders to be completed by an admin. go_number is deliberately null: enter the real G.O. numbers from the Department of Sericulture before marking a scheme verified."
+  },
+  "schemes": [
+    {
+      "scheme_code": "SS2_MULBERRY_PLANTATION",
+      "scheme_family": "SILK_SAMAGRA_2",
+      "name_en": "Silk Samagra-2: Mulberry Plantation Support",
+      "name_ta": "பட்டு சமக்ரா-2: மல்பெரி நடவு உதவி",
+      "description_en": "Assistance for establishing new mulberry gardens (planting material, land preparation and irrigation support) under the Central Silk Board's Silk Samagra-2 programme.",
+      "description_ta": "மத்திய பட்டு வாரியத்தின் பட்டு சமக்ரா-2 திட்டத்தின் கீழ் புதிய மல்பெரி தோட்டம் அமைக்க (நடவுப் பொருள், நில தயாரிப்பு, நீர்ப்பாசன உதவி) வழங்கப்படும் மானியம்.",
+      "sericulture_categories": ["MULBERRY"],
+      "funding_patterns": [
+        {"label": "General", "social_categories": ["GENERAL"], "central_pct": 50, "state_pct": 25, "beneficiary_pct": 25},
+        {"label": "SC/ST", "social_categories": ["SC", "ST"], "central_pct": 65, "state_pct": 25, "beneficiary_pct": 10}
+      ],
+      "eligibility": {
+        "social_categories": [],
+        "purposes": [],
+        "min_acreage": 0.25,
+        "max_acreage": 5.0,
+        "shed_statuses": [],
+        "requires_irrigated_plot": false,
+        "requires_seed_act_reg": false,
+        "requires_soil_health_card": false
+      },
+      "components_en": ["Improved mulberry planting material", "Land preparation and planting", "Irrigation support where applicable"],
+      "components_ta": ["மேம்படுத்தப்பட்ட மல்பெரி நடவுப் பொருள்", "நில தயாரிப்பு மற்றும் நடவு", "தேவையான இடங்களில் நீர்ப்பாசன உதவி"],
+      "go_reference": {"go_number": null, "go_date": null, "department": "Department of Sericulture, Government of Tamil Nadu", "remarks": "Enter the active G.O. number here."},
+      "source_url": "https://tnseriegov.tn.gov.in/",
+      "is_active": true,
+      "verified": false,
+      "admin_note": "Illustrative seed rule. Funding split read as Centre:State:Beneficiary. Verify against the current Silk Samagra-2 guidelines and the active G.O. before showing farmers.",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "scheme_code": "SS2_REARING_SHED_AND_EQUIPMENT",
+      "scheme_family": "SILK_SAMAGRA_2",
+      "name_en": "Silk Samagra-2: Rearing Shed & Equipment Support",
+      "name_ta": "பட்டு சமக்ரா-2: புழு வளர்ப்பு மனை மற்றும் உபகரண உதவி",
+      "description_en": "Assistance for building a rearing house and buying rearing equipment, for farmers who do not yet have a rearing shed.",
+      "description_ta": "புழு வளர்ப்பு மனை இல்லாத விவசாயிகள் மனை அமைக்கவும் வளர்ப்பு உபகரணங்கள் வாங்கவும் வழங்கப்படும் உதவி.",
+      "sericulture_categories": ["MULBERRY"],
+      "funding_patterns": [
+        {"label": "General", "social_categories": ["GENERAL"], "central_pct": 50, "state_pct": 25, "beneficiary_pct": 25},
+        {"label": "SC/ST", "social_categories": ["SC", "ST"], "central_pct": 65, "state_pct": 25, "beneficiary_pct": 10}
+      ],
+      "eligibility": {
+        "social_categories": [],
+        "purposes": [],
+        "min_acreage": 0.5,
+        "max_acreage": null,
+        "shed_statuses": ["NONE", "UNDER_CONSTRUCTION"],
+        "requires_irrigated_plot": true,
+        "requires_seed_act_reg": false,
+        "requires_soil_health_card": false
+      },
+      "components_en": ["Rearing house construction", "Rearing stands and trays", "Disinfection equipment"],
+      "components_ta": ["புழு வளர்ப்பு மனை கட்டுமானம்", "வளர்ப்பு ஸ்டாண்டுகள் மற்றும் தட்டுகள்", "கிருமிநீக்க உபகரணங்கள்"],
+      "go_reference": {"go_number": null, "go_date": null, "department": "Department of Sericulture, Government of Tamil Nadu", "remarks": "Enter the active G.O. number here."},
+      "source_url": "https://tnseriegov.tn.gov.in/",
+      "is_active": true,
+      "verified": false,
+      "admin_note": "Illustrative seed rule. Acreage threshold and shed rule are placeholders; confirm against the current guidelines.",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "scheme_code": "TN_ERI_SILK_SUPPORT",
+      "scheme_family": "TN_STATE",
+      "name_en": "Tamil Nadu Eri Silk Development Support",
+      "name_ta": "தமிழ்நாடு ஏரி பட்டு வளர்ச்சி உதவி",
+      "description_en": "State support for eri silkworm rearing: host-plant cultivation, rearing house and appliances, and training.",
+      "description_ta": "ஏரி பட்டுப்புழு வளர்ப்புக்கான மாநில உதவி: புழுவுக்கு உணவாகும் செடி சாகுபடி, வளர்ப்பு மனை மற்றும் உபகரணங்கள், பயிற்சி.",
+      "sericulture_categories": ["ERI"],
+      "funding_patterns": [],
+      "eligibility": {
+        "social_categories": [],
+        "purposes": [],
+        "min_acreage": null,
+        "max_acreage": null,
+        "shed_statuses": [],
+        "requires_irrigated_plot": false,
+        "requires_seed_act_reg": false,
+        "requires_soil_health_card": false
+      },
+      "components_en": ["Eri host-plant (castor) cultivation support", "Eri rearing house and appliances", "Training and extension"],
+      "components_ta": ["ஏரி புழு உணவுச் செடி (ஆமணக்கு) சாகுபடி உதவி", "ஏரி புழு வளர்ப்பு மனை மற்றும் உபகரணங்கள்", "பயிற்சி மற்றும் விரிவாக்கச் சேவை"],
+      "go_reference": {"go_number": null, "go_date": null, "department": "Department of Sericulture, Government of Tamil Nadu", "remarks": "Enter the active G.O. number here."},
+      "source_url": "https://tnseriegov.tn.gov.in/",
+      "is_active": true,
+      "verified": false,
+      "admin_note": "Funding pattern intentionally empty - the subsidy percentages must be entered from the current Eri G.O.",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "scheme_code": "TN_BIVOLTINE_REARING_APPLIANCES",
+      "scheme_family": "TN_STATE",
+      "name_en": "Bivoltine Rearing Appliances & Disinfectant Support",
+      "name_ta": "இருபருவ பட்டுப்புழு வளர்ப்பு உபகரணங்கள் மற்றும் கிருமிநாசினி உதவி",
+      "description_en": "Support for rearing trays and stands, mountages and bed disinfectants for bivoltine rearers.",
+      "description_ta": "இருபருவ பட்டுப்புழு வளர்ப்போருக்கு வளர்ப்புத் தட்டுகள், ஸ்டாண்டுகள், மவுண்டேஜ்கள் மற்றும் படுக்கை கிருமிநாசினிகளுக்கான உதவி.",
+      "sericulture_categories": ["MULBERRY"],
+      "funding_patterns": [],
+      "eligibility": {
+        "social_categories": [],
+        "purposes": [],
+        "min_acreage": 0.5,
+        "max_acreage": null,
+        "shed_statuses": ["UNDER_CONSTRUCTION", "EXISTING"],
+        "requires_irrigated_plot": false,
+        "requires_seed_act_reg": false,
+        "requires_soil_health_card": false
+      },
+      "components_en": ["Rearing stands and trays", "Collapsible or rotary mountages", "Bed disinfectants and sprayers"],
+      "components_ta": ["வளர்ப்பு ஸ்டாண்டுகள் மற்றும் தட்டுகள்", "மடிக்கக்கூடிய அல்லது சுழலும் மவுண்டேஜ்கள்", "படுக்கை கிருமிநாசினிகள் மற்றும் தெளிப்பான்கள்"],
+      "go_reference": {"go_number": null, "go_date": null, "department": "Department of Sericulture, Government of Tamil Nadu", "remarks": "Enter the active G.O. number here."},
+      "source_url": "https://tnseriegov.tn.gov.in/",
+      "is_active": true,
+      "verified": false,
+      "admin_note": "Illustrative seed rule with no funding pattern yet.",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "scheme_code": "TN_SEED_COCOON_GROWER_SUPPORT",
+      "scheme_family": "TN_STATE",
+      "name_en": "Seed Cocoon Grower Support",
+      "name_ta": "விதைக்கூடு உற்பத்தியாளர் உதவி",
+      "description_en": "Support for registered seed cocoon growers who hold a Seed Act registration.",
+      "description_ta": "விதைச் சட்டப் பதிவு பெற்ற விதைக்கூடு உற்பத்தியாளர்களுக்கான உதவி.",
+      "sericulture_categories": ["MULBERRY"],
+      "funding_patterns": [],
+      "eligibility": {
+        "social_categories": [],
+        "purposes": ["SEED_COCOON", "BOTH"],
+        "min_acreage": null,
+        "max_acreage": null,
+        "shed_statuses": [],
+        "requires_irrigated_plot": false,
+        "requires_seed_act_reg": true,
+        "requires_soil_health_card": false
+      },
+      "components_en": ["Seed cocoon production incentive", "Quality testing support"],
+      "components_ta": ["விதைக்கூடு உற்பத்தி ஊக்கத்தொகை", "தர சோதனை உதவி"],
+      "go_reference": {"go_number": null, "go_date": null, "department": "Department of Sericulture, Government of Tamil Nadu", "remarks": "Enter the active G.O. number here."},
+      "source_url": "https://tnseriegov.tn.gov.in/",
+      "is_active": true,
+      "verified": false,
+      "admin_note": "Illustrative seed rule with no funding pattern yet.",
+      "valid_from": null,
+      "valid_to": null
+    }
+  ]
+}

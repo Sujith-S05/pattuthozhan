@@ -1,0 +1,155 @@
+{
+  "_meta": {
+    "schedule_code": "BIVOLTINE_28D",
+    "version": 1,
+    "total_days": 28,
+    "day_one_definition": "Day 1 is the chawki_arrival_date (start of the 1st instar). Day 28 is cocoon harvest.",
+    "day_one_note_en": "If your Chawki Rearing Centre delivers worms after the 2nd moult (start of the 3rd instar), enter the arrival date as the delivery date minus 6 days so that today's crop day is 7 on delivery day.",
+    "day_one_note_ta": "உங்கள் சாவ்கி வளர்ப்பு மையம் 2-ஆம் தோல் உரித்தலுக்குப் பிறகு (3-ஆம் பருவத் தொடக்கத்தில்) புழுக்களை வழங்கினால், வழங்கிய தேதியிலிருந்து 6 நாட்களைக் கழித்த தேதியை வருகை தேதியாக உள்ளிடவும்; அப்போது வழங்கும் நாளன்று பயிர் நாள் 7 ஆக இருக்கும்.",
+    "disclaimer_en": "Indicative planning schedule for bivoltine (CSR) rearing at roughly 24-28 C. Temperatures, humidity and leaf quantities are planning estimates; follow your Department of Sericulture field officer's package of practices where it differs.",
+    "disclaimer_ta": "24-28 °C அளவில் இருபருவ (CSR) புழு வளர்ப்புக்கான தோராயமான திட்ட அட்டவணை. வெப்பநிலை, ஈரப்பதம், இலை அளவுகள் மதிப்பீடுகளே; வேறுபாடு இருப்பின் பட்டு வளர்ச்சித் துறை கள அலுவலரின் வழிகாட்டுதலைப் பின்பற்றவும்.",
+    "task_types": ["FEED", "CLEAN", "SPACE", "MOULT", "DISINFECT", "ENV", "LEAF", "MOUNT", "HARVEST", "MARKET", "RECORD"]
+  },
+  "stages": [
+    {"code": "INSTAR_1", "order": 1, "name_en": "1st Instar (Chawki)", "name_ta": "முதல் பருவம் (சாவ்கி)", "start_day": 1, "end_day": 3, "is_chawki": true, "temp_c": [27, 28], "rh_pct": [85, 90], "feedings_per_day": 4, "leaf_cut_en": "Finely chopped tender leaf, 0.5-1 cm", "leaf_cut_ta": "இளம் இலையை 0.5-1 செ.மீ. அளவில் நன்கு நறுக்கவும்"},
+    {"code": "INSTAR_2", "order": 2, "name_en": "2nd Instar (Chawki)", "name_ta": "இரண்டாம் பருவம் (சாவ்கி)", "start_day": 4, "end_day": 6, "is_chawki": true, "temp_c": [27, 28], "rh_pct": [80, 85], "feedings_per_day": 4, "leaf_cut_en": "Tender leaf chopped to 1.5-2 cm", "leaf_cut_ta": "மென்மையான இலையை 1.5-2 செ.மீ. அளவில் நறுக்கவும்"},
+    {"code": "INSTAR_3", "order": 3, "name_en": "3rd Instar", "name_ta": "மூன்றாம் பருவம்", "start_day": 7, "end_day": 10, "is_chawki": false, "temp_c": [26, 27], "rh_pct": [75, 80], "feedings_per_day": 3, "leaf_cut_en": "Medium-mature leaf in 2.5-4 cm pieces", "leaf_cut_ta": "நடுத்தர முதிர்ச்சி இலையை 2.5-4 செ.மீ. துண்டுகளாக இடவும்"},
+    {"code": "INSTAR_4", "order": 4, "name_en": "4th Instar", "name_ta": "நான்காம் பருவம்", "start_day": 11, "end_day": 15, "is_chawki": false, "temp_c": [25, 26], "rh_pct": [70, 75], "feedings_per_day": 3, "leaf_cut_en": "Mature leaf, whole or coarsely cut (4-6 cm)", "leaf_cut_ta": "முதிர்ந்த இலையை முழுதாக அல்லது 4-6 செ.மீ. துண்டுகளாக இடவும்"},
+    {"code": "INSTAR_5", "order": 5, "name_en": "5th Instar", "name_ta": "ஐந்தாம் பருவம்", "start_day": 16, "end_day": 22, "is_chawki": false, "temp_c": [24, 25], "rh_pct": [65, 70], "feedings_per_day": 3, "leaf_cut_en": "Whole leaf, or whole shoots for shoot rearing", "leaf_cut_ta": "முழு இலை, அல்லது கிளை முறையில் முழுக் கிளை"},
+    {"code": "SPINNING", "order": 6, "name_en": "Spinning / Mounting", "name_ta": "கூடு கட்டும் நிலை (மவுண்டிங்)", "start_day": 23, "end_day": 27, "is_chawki": false, "temp_c": [24, 26], "rh_pct": [60, 70], "feedings_per_day": 0, "leaf_cut_en": "No feeding - worms are ripe and spinning", "leaf_cut_ta": "இலை இடத் தேவையில்லை - புழுக்கள் பழுத்து கூடு கட்டுகின்றன"},
+    {"code": "HARVEST", "order": 7, "name_en": "Cocoon Harvest & Marketing", "name_ta": "கூடு அறுவடை மற்றும் விற்பனை", "start_day": 28, "end_day": 28, "is_chawki": false, "temp_c": [24, 28], "rh_pct": [60, 70], "feedings_per_day": 0, "leaf_cut_en": "No feeding", "leaf_cut_ta": "இலை இடத் தேவையில்லை"}
+  ],
+  "days": [
+    {"day": 1, "stage": "INSTAR_1", "is_moulting": false, "leaf_kg_per_100_dfl": 0.7, "tasks": [
+      {"type": "DISINFECT", "en": "Confirm the rearing house, trays and stands were disinfected at least 3 days before arrival (for example 2% formalin or 5% bleaching-powder solution).", "ta": "புழு வளர்ப்பு மனை, தட்டுகள், ஸ்டாண்டுகளை வருகைக்கு குறைந்தது 3 நாள் முன்பே கிருமிநீக்கம் செய்தீர்களா என உறுதி செய்யவும் (எ.கா. 2% ஃபார்மலின் அல்லது 5% ப்ளீச்சிங் பவுடர் கரைசல்)."},
+      {"type": "RECORD", "en": "Receive the worms early in the day, check they are uniform and healthy, and note the DFL count and arrival time.", "ta": "காலை நேரத்தில் புழுக்களைப் பெற்று, சீரான ஆரோக்கியமான புழுக்களா எனப் பார்த்து, DFL எண்ணிக்கை மற்றும் வந்த நேரத்தைப் பதியவும்."},
+      {"type": "ENV", "en": "Hold 27-28 °C and 85-90 % humidity; cover beds with paraffin paper and a damp foam strip.", "ta": "27-28 °C வெப்பநிலையும் 85-90 % ஈரப்பதமும் பராமரிக்கவும்; படுக்கையை பாரஃபின் தாள் மற்றும் ஈர நுரைத் துண்டுகளால் மூடவும்."},
+      {"type": "FEED", "en": "Feed finely chopped tender leaf 4 times a day. The leaf surface must be dry.", "ta": "நன்கு நறுக்கிய இளம் இலையை நாளுக்கு 4 முறை இடவும். இலையின் மேற்பரப்பு உலர்ந்திருக்க வேண்டும்."}
+    ]},
+    {"day": 2, "stage": "INSTAR_1", "is_moulting": false, "leaf_kg_per_100_dfl": 0.8, "tasks": [
+      {"type": "FEED", "en": "Feed 4 times a day and spread the chopped leaf evenly over the whole bed.", "ta": "நாளுக்கு 4 முறை இலை இடவும்; நறுக்கிய இலையை படுக்கை முழுவதும் சமமாகப் பரப்பவும்."},
+      {"type": "SPACE", "en": "Widen the bed as the worms grow - avoid crowding.", "ta": "புழுக்கள் வளர வளர படுக்கை இடத்தை விரிவாக்கவும்; நெருக்கம் கூடாது."},
+      {"type": "ENV", "en": "Check temperature and humidity morning and evening and keep the paraffin paper moist.", "ta": "காலை, மாலை வெப்பநிலை, ஈரப்பதத்தைச் சரிபார்க்கவும்; பாரஃபின் தாளை ஈரமாக வைக்கவும்."}
+    ]},
+    {"day": 3, "stage": "INSTAR_1", "is_moulting": true, "leaf_kg_per_100_dfl": 0.0, "tasks": [
+      {"type": "MOULT", "en": "1st moult: stop feeding once about 90 % of the worms have stopped eating and raised their heads.", "ta": "முதல் தோல் உரித்தல்: சுமார் 90 % புழுக்கள் இலை உண்ணாமல் தலையைத் தூக்கி நின்றவுடன் இலை இடுவதை நிறுத்தவும்."},
+      {"type": "ENV", "en": "Keep the bed dry and well ventilated, lower humidity to about 75-80 %, and do not disturb the sleeping worms.", "ta": "படுக்கையை உலர்வாகவும் காற்றோட்டமாகவும் வைக்கவும்; ஈரப்பதத்தை சுமார் 75-80 % ஆகக் குறைக்கவும்; தூங்கும் புழுக்களைத் தொந்தரவு செய்ய வேண்டாம்."}
+    ]},
+    {"day": 4, "stage": "INSTAR_2", "is_moulting": false, "leaf_kg_per_100_dfl": 2.5, "tasks": [
+      {"type": "DISINFECT", "en": "After about 95 % of the worms are out of moult, dust bed disinfectant (Vijetha / RKO) over the worms, wait about 30 minutes, then give the first feed.", "ta": "சுமார் 95 % புழுக்கள் தோல் உரித்து வெளிவந்த பின் படுக்கை கிருமிநாசினியை (விஜேதா / RKO) புழுக்கள் மீது தூவி, சுமார் 30 நிமிடம் கழித்து முதல் இலை இடவும்."},
+      {"type": "FEED", "en": "First feed: tender leaf chopped to 1.5-2 cm, 4 times a day.", "ta": "முதல் தீவனம்: மென்மையான இலையை 1.5-2 செ.மீ. அளவில் நறுக்கி, நாளுக்கு 4 முறை இடவும்."},
+      {"type": "ENV", "en": "Hold 27-28 °C and 80-85 % humidity.", "ta": "27-28 °C வெப்பநிலை, 80-85 % ஈரப்பதம் பராமரிக்கவும்."}
+    ]},
+    {"day": 5, "stage": "INSTAR_2", "is_moulting": false, "leaf_kg_per_100_dfl": 3.0, "tasks": [
+      {"type": "FEED", "en": "Feed 4 times a day, with slightly larger leaf pieces than yesterday.", "ta": "நாளுக்கு 4 முறை இலை இடவும்; நேற்றை விட சற்றுப் பெரிய துண்டுகளாக இடவும்."},
+      {"type": "CLEAN", "en": "Do one light bed cleaning with a net after the second feed and remove leftover leaf and litter.", "ta": "இரண்டாம் தீவனத்திற்குப் பின் வலை கொண்டு படுக்கையை ஒரு முறை மெதுவாகச் சுத்தம் செய்து, மீதமுள்ள இலைகளையும் கழிவுகளையும் அகற்றவும்."},
+      {"type": "SPACE", "en": "Double the bed area as the worms grow.", "ta": "புழுக்கள் வளர்வதற்கேற்ப படுக்கை இடத்தை இரட்டிப்பாக்கவும்."}
+    ]},
+    {"day": 6, "stage": "INSTAR_2", "is_moulting": true, "leaf_kg_per_100_dfl": 0.0, "tasks": [
+      {"type": "MOULT", "en": "2nd moult: stop feeding when most worms stop eating and lift their heads.", "ta": "இரண்டாம் தோல் உரித்தல்: பெரும்பாலான புழுக்கள் இலை உண்ணாமல் தலையைத் தூக்கியவுடன் இலை இடுவதை நிறுத்தவும்."},
+      {"type": "ENV", "en": "Keep the bed dry, ventilate well and leave the worms undisturbed.", "ta": "படுக்கையை உலர்வாக வைத்து, நல்ல காற்றோட்டம் அளிக்கவும்; புழுக்களைத் தொந்தரவு செய்ய வேண்டாம்."},
+      {"type": "SPACE", "en": "Get the late-age rearing stands and trays ready for tomorrow.", "ta": "நாளைக்கான பெரிய பருவ வளர்ப்பு ஸ்டாண்டுகள் மற்றும் தட்டுகளைத் தயார் செய்யவும்."}
+    ]},
+    {"day": 7, "stage": "INSTAR_3", "is_moulting": false, "leaf_kg_per_100_dfl": 7.0, "tasks": [
+      {"type": "DISINFECT", "en": "After about 95 % of the worms are out of moult, dust bed disinfectant (Vijetha / RKO) over the worms, wait about 30 minutes, then give the first feed.", "ta": "சுமார் 95 % புழுக்கள் தோல் உரித்து வெளிவந்த பின் படுக்கை கிருமிநாசினியை (விஜேதா / RKO) புழுக்கள் மீது தூவி, சுமார் 30 நிமிடம் கழித்து முதல் இலை இடவும்."},
+      {"type": "FEED", "en": "Feed 3 times a day: medium-mature leaf in 2.5-4 cm pieces.", "ta": "நாளுக்கு 3 முறை இலை இடவும்: நடுத்தர முதிர்ச்சி இலையை 2.5-4 செ.மீ. துண்டுகளாக இடவும்."},
+      {"type": "ENV", "en": "Lower to 26-27 °C and 75-80 % humidity and increase ventilation.", "ta": "வெப்பநிலை 26-27 °C, ஈரப்பதம் 75-80 % ஆகக் குறைத்து, காற்றோட்டத்தை அதிகரிக்கவும்."}
+    ]},
+    {"day": 8, "stage": "INSTAR_3", "is_moulting": false, "leaf_kg_per_100_dfl": 9.0, "tasks": [
+      {"type": "FEED", "en": "Feed 3 times a day and increase the quantity as appetite rises.", "ta": "நாளுக்கு 3 முறை இலை இடவும்; பசி அதிகரிக்கும்போது அளவைக் கூட்டவும்."},
+      {"type": "CLEAN", "en": "Clean the bed once and remove litter; keep the bed thin and even.", "ta": "படுக்கையை ஒருமுறை சுத்தம் செய்து கழிவுகளை அகற்றவும்; படுக்கை மெலிதாகவும் சமமாகவும் இருக்க வேண்டும்."},
+      {"type": "SPACE", "en": "Stretch the bed so the worms are not crowded.", "ta": "புழுக்கள் நெருக்கமாக இல்லாதபடி படுக்கையை விரிவாக்கவும்."}
+    ]},
+    {"day": 9, "stage": "INSTAR_3", "is_moulting": false, "leaf_kg_per_100_dfl": 11.0, "tasks": [
+      {"type": "FEED", "en": "Feed 3 times a day with fresh leaf that has a dry surface.", "ta": "புதிய, மேற்பரப்பு உலர்ந்த இலையை நாளுக்கு 3 முறை இடவும்."},
+      {"type": "LEAF", "en": "Harvest leaf only from plots that are not under pesticide lockout and store it in a cool place under a damp cloth.", "ta": "பூச்சிக்கொல்லி தடைக்காலத்தில் இல்லாத தோட்டங்களிலிருந்து மட்டுமே இலை அறுவடை செய்யவும்; குளிர்ந்த இடத்தில் ஈரத் துணியால் மூடி சேமிக்கவும்."}
+    ]},
+    {"day": 10, "stage": "INSTAR_3", "is_moulting": true, "leaf_kg_per_100_dfl": 0.0, "tasks": [
+      {"type": "MOULT", "en": "3rd moult: stop feeding when about 90 % of the worms have stopped eating.", "ta": "மூன்றாம் தோல் உரித்தல்: சுமார் 90 % புழுக்கள் இலை உண்ணுவதை நிறுத்தியவுடன் இலை இடுவதை நிறுத்தவும்."},
+      {"type": "ENV", "en": "Keep the bed dry with good ventilation and as little disturbance as possible.", "ta": "படுக்கையை உலர்வாகவும் நல்ல காற்றோட்டத்துடனும் வைத்து, முடிந்தவரை தொந்தரவு செய்யாதீர்கள்."}
+    ]},
+    {"day": 11, "stage": "INSTAR_4", "is_moulting": false, "leaf_kg_per_100_dfl": 20.0, "tasks": [
+      {"type": "DISINFECT", "en": "After about 95 % of the worms are out of moult, dust bed disinfectant (Vijetha / RKO) over the worms, wait about 30 minutes, then give the first feed.", "ta": "சுமார் 95 % புழுக்கள் தோல் உரித்து வெளிவந்த பின் படுக்கை கிருமிநாசினியை (விஜேதா / RKO) புழுக்கள் மீது தூவி, சுமார் 30 நிமிடம் கழித்து முதல் இலை இடவும்."},
+      {"type": "FEED", "en": "Feed 3 times a day: mature leaf, whole or coarsely cut (4-6 cm). Shoot feeding can start for shoot rearing.", "ta": "நாளுக்கு 3 முறை இலை இடவும்: முதிர்ந்த இலையை முழுதாக அல்லது 4-6 செ.மீ. துண்டுகளாக இடவும். கிளை முறையில் முழுக் கிளை இடத் தொடங்கலாம்."},
+      {"type": "ENV", "en": "Lower to 25-26 °C and 70-75 % humidity and ventilate well.", "ta": "வெப்பநிலை 25-26 °C, ஈரப்பதம் 70-75 % ஆகக் குறைத்து, நல்ல காற்றோட்டம் அளிக்கவும்."}
+    ]},
+    {"day": 12, "stage": "INSTAR_4", "is_moulting": false, "leaf_kg_per_100_dfl": 26.0, "tasks": [
+      {"type": "FEED", "en": "Feed 3 times a day and increase the quantity.", "ta": "நாளுக்கு 3 முறை இலை இடவும்; அளவை அதிகரிக்கவும்."},
+      {"type": "CLEAN", "en": "Do the first bed cleaning of this instar and remove litter.", "ta": "இந்தப் பருவத்தின் முதல் படுக்கை சுத்தம் செய்து கழிவுகளை அகற்றவும்."},
+      {"type": "SPACE", "en": "Double the bed area and keep the worms evenly spread.", "ta": "படுக்கை இடத்தை இரட்டிப்பாக்கி, புழுக்களை சமமாகப் பரப்பவும்."}
+    ]},
+    {"day": 13, "stage": "INSTAR_4", "is_moulting": false, "leaf_kg_per_100_dfl": 30.0, "tasks": [
+      {"type": "FEED", "en": "Feed 3 times a day with good-quality leaf.", "ta": "நாளுக்கு 3 முறை தரமான இலை இடவும்."},
+      {"type": "LEAF", "en": "Pick leaf in the cool morning hours; never feed wet or wilted leaf.", "ta": "குளிர்ந்த காலை நேரத்தில் இலையைப் பறிக்கவும்; ஈரமான அல்லது வாடிய இலையை இடக்கூடாது."},
+      {"type": "CLEAN", "en": "Clean the bed again and bury or burn dead or diseased worms away from the rearing house.", "ta": "படுக்கையை மீண்டும் சுத்தம் செய்து, இறந்த அல்லது நோயுற்ற புழுக்களை வளர்ப்பு மனையிலிருந்து தொலைவில் புதைக்கவும் அல்லது எரிக்கவும்."}
+    ]},
+    {"day": 14, "stage": "INSTAR_4", "is_moulting": false, "leaf_kg_per_100_dfl": 29.0, "tasks": [
+      {"type": "FEED", "en": "Feed 3 times a day; the worms eat heavily before the moult.", "ta": "நாளுக்கு 3 முறை இலை இடவும்; தோல் உரித்தலுக்கு முன் புழுக்கள் அதிகமாக உண்ணும்."},
+      {"type": "ENV", "en": "Watch humidity: avoid water droplets on leaf and walls and keep the air moving.", "ta": "ஈரப்பதத்தைக் கவனிக்கவும்: இலை, சுவர்களில் நீர்த்துளிகள் இல்லாதபடி பார்த்து, காற்று சுழன்று வரச் செய்யவும்."}
+    ]},
+    {"day": 15, "stage": "INSTAR_4", "is_moulting": true, "leaf_kg_per_100_dfl": 0.0, "tasks": [
+      {"type": "MOULT", "en": "4th (final) moult: stop feeding when most worms stop eating. This moult is longer and more sensitive.", "ta": "நான்காம் (இறுதி) தோல் உரித்தல்: பெரும்பாலான புழுக்கள் உண்ணுவதை நிறுத்தியவுடன் இலை இடுவதை நிறுத்தவும். இந்தத் தோல் உரித்தல் நீண்டதும் அதிக கவனம் தேவைப்படுவதும் ஆகும்."},
+      {"type": "ENV", "en": "Keep the bed dry, ventilate strongly and keep the rearing room clean and quiet.", "ta": "படுக்கையை உலர்வாக வைத்து, நன்கு காற்றோட்டம் அளித்து, வளர்ப்பு அறையைச் சுத்தமாகவும் அமைதியாகவும் வைக்கவும்."}
+    ]},
+    {"day": 16, "stage": "INSTAR_5", "is_moulting": false, "leaf_kg_per_100_dfl": 55.0, "tasks": [
+      {"type": "DISINFECT", "en": "After about 95 % of the worms are out of moult, dust bed disinfectant (Vijetha / RKO) over the worms, wait about 30 minutes, then give the first feed.", "ta": "சுமார் 95 % புழுக்கள் தோல் உரித்து வெளிவந்த பின் படுக்கை கிருமிநாசினியை (விஜேதா / RKO) புழுக்கள் மீது தூவி, சுமார் 30 நிமிடம் கழித்து முதல் இலை இடவும்."},
+      {"type": "FEED", "en": "Give tender leaf first, then whole leaf or whole shoots, 3 times a day.", "ta": "முதலில் மென்மையான இலை, பின் முழு இலை அல்லது முழுக் கிளைகளை நாளுக்கு 3 முறை இடவும்."},
+      {"type": "ENV", "en": "Hold 24-25 °C and 65-70 % humidity with maximum ventilation.", "ta": "24-25 °C வெப்பநிலை, 65-70 % ஈரப்பதம் பராமரித்து, அதிகபட்ச காற்றோட்டம் அளிக்கவும்."},
+      {"type": "SPACE", "en": "Give the maximum bed area so worms do not crowd each other.", "ta": "புழுக்கள் நெருக்கமாக இல்லாதபடி அதிகபட்ச படுக்கை இடம் அளிக்கவும்."}
+    ]},
+    {"day": 17, "stage": "INSTAR_5", "is_moulting": false, "leaf_kg_per_100_dfl": 80.0, "tasks": [
+      {"type": "FEED", "en": "Feed 3 times a day; appetite is rising fast.", "ta": "நாளுக்கு 3 முறை இலை இடவும்; பசி வேகமாக அதிகரிக்கிறது."},
+      {"type": "CLEAN", "en": "Clean the bed daily from now on and keep the bed thin.", "ta": "இனி தினமும் படுக்கையைச் சுத்தம் செய்து, படுக்கையை மெலிதாக வைக்கவும்."},
+      {"type": "SPACE", "en": "Stretch the bed again as the worms grow.", "ta": "புழுக்கள் வளர்வதற்கேற்ப படுக்கையை மீண்டும் விரிவாக்கவும்."}
+    ]},
+    {"day": 18, "stage": "INSTAR_5", "is_moulting": false, "leaf_kg_per_100_dfl": 100.0, "tasks": [
+      {"type": "FEED", "en": "Feed on time with good-quality leaf only; peak appetite is approaching.", "ta": "நேரம் தவறாமல் தரமான இலையை மட்டும் இடவும்; பசி உச்சத்தை நெருங்குகிறது."},
+      {"type": "CLEAN", "en": "Clean the bed daily and remove litter.", "ta": "தினமும் படுக்கையைச் சுத்தம் செய்து கழிவுகளை அகற்றவும்."},
+      {"type": "LEAF", "en": "Plan the next days' leaf harvest: demand peaks on Days 18-21. Use only plots outside pesticide lockout.", "ta": "அடுத்த நாட்களுக்கான இலை அறுவடையைத் திட்டமிடவும்: தேவை 18-21 நாட்களில் உச்சத்தில் இருக்கும். பூச்சிக்கொல்லி தடைக்காலத்தில் இல்லாத தோட்டங்களை மட்டும் பயன்படுத்தவும்."}
+    ]},
+    {"day": 19, "stage": "INSTAR_5", "is_moulting": false, "leaf_kg_per_100_dfl": 110.0, "tasks": [
+      {"type": "FEED", "en": "Feed 3 times a day in generous quantity and never let the leaf run out.", "ta": "நாளுக்கு 3 முறை தாராளமாக இலை இடவும்; இலை தீர்ந்துவிடாமல் பார்த்துக்கொள்ளவும்."},
+      {"type": "CLEAN", "en": "Clean the bed daily.", "ta": "தினமும் படுக்கையைச் சுத்தம் செய்யவும்."},
+      {"type": "ENV", "en": "Keep the air moving: open windows or use fans to avoid heat build-up.", "ta": "காற்று சுழன்று வரச் செய்யவும்: வெப்பம் தங்காமல் இருக்க ஜன்னல்களைத் திறக்கவும் அல்லது மின்விசிறி பயன்படுத்தவும்."}
+    ]},
+    {"day": 20, "stage": "INSTAR_5", "is_moulting": false, "leaf_kg_per_100_dfl": 115.0, "tasks": [
+      {"type": "FEED", "en": "Peak feeding day: give fresh leaf 3 times a day.", "ta": "அதிக தீவன நாள்: நாளுக்கு 3 முறை புதிய இலை இடவும்."},
+      {"type": "CLEAN", "en": "Clean the bed daily.", "ta": "தினமும் படுக்கையைச் சுத்தம் செய்யவும்."},
+      {"type": "DISINFECT", "en": "Dust bed disinfectant or lime lightly to protect against muscardine and flacherie, especially in humid weather.", "ta": "குறிப்பாக ஈரப்பதமான வானிலையில், மஸ்கார்டின் மற்றும் ஃபிளாச்சரி நோய்களைத் தடுக்க படுக்கை கிருமிநாசினி அல்லது சுண்ணாம்பைச் சிறிது தூவவும்."}
+    ]},
+    {"day": 21, "stage": "INSTAR_5", "is_moulting": false, "leaf_kg_per_100_dfl": 85.0, "tasks": [
+      {"type": "FEED", "en": "Reduce the leaf quantity slightly as the first worms begin to ripen.", "ta": "முதல் புழுக்கள் பழுக்கத் தொடங்குவதால் இலையின் அளவை சற்றுக் குறைக்கவும்."},
+      {"type": "CLEAN", "en": "Clean the bed daily.", "ta": "தினமும் படுக்கையைச் சுத்தம் செய்யவும்."},
+      {"type": "MOUNT", "en": "Prepare the mountages (collapsible or rotary) and clean the spinning area.", "ta": "மவுண்டேஜ்களை (மடிக்கக்கூடிய அல்லது சுழலும் வகை) தயார் செய்து, கூடு கட்டும் இடத்தைச் சுத்தம் செய்யவும்."}
+    ]},
+    {"day": 22, "stage": "INSTAR_5", "is_moulting": false, "leaf_kg_per_100_dfl": 45.0, "tasks": [
+      {"type": "FEED", "en": "Light feeding only; stop feeding worms that are ripening.", "ta": "குறைந்த அளவு மட்டும் இலை இடவும்; பழுக்கத் தொடங்கிய புழுக்களுக்கு இலை இடுவதை நிறுத்தவும்."},
+      {"type": "MOUNT", "en": "Look for ripe worms (shrinking, translucent, no longer feeding) and pick them by hand for mounting.", "ta": "பழுத்த புழுக்களை (சுருங்கி, ஒளி ஊடுருவும் தோற்றத்தில், உண்ணாமல் இருப்பவை) கவனித்து கையால் எடுத்து மவுண்டேஜில் விடவும்."}
+    ]},
+    {"day": 23, "stage": "SPINNING", "is_moulting": false, "leaf_kg_per_100_dfl": 0.0, "tasks": [
+      {"type": "MOUNT", "en": "Mount ripe worms without overcrowding and keep them off wet leaf and litter.", "ta": "பழுத்த புழுக்களை நெருக்கமில்லாமல் மவுண்டேஜில் விடவும்; ஈர இலை, கழிவு மீது புழுக்கள் இருக்கக்கூடாது."},
+      {"type": "ENV", "en": "Hold 24-26 °C and 60-70 % humidity with steady air movement.", "ta": "24-26 °C வெப்பநிலை, 60-70 % ஈரப்பதம் மற்றும் சீரான காற்றோட்டம் பராமரிக்கவும்."}
+    ]},
+    {"day": 24, "stage": "SPINNING", "is_moulting": false, "leaf_kg_per_100_dfl": 0.0, "tasks": [
+      {"type": "MOUNT", "en": "Keep picking ripe worms and remove dead, stained or unhealthy worms from the mountages.", "ta": "பழுத்த புழுக்களை தொடர்ந்து எடுத்து விடவும்; இறந்த, கறைபடிந்த அல்லது நலிந்த புழுக்களை மவுண்டேஜிலிருந்து அகற்றவும்."},
+      {"type": "ENV", "en": "Keep the floor and mountages dry; damp air spoils cocoon quality.", "ta": "தரையையும் மவுண்டேஜ்களையும் உலர்வாக வைக்கவும்; ஈரக்காற்று கூட்டின் தரத்தைக் கெடுக்கும்."}
+    ]},
+    {"day": 25, "stage": "SPINNING", "is_moulting": false, "leaf_kg_per_100_dfl": 0.0, "tasks": [
+      {"type": "ENV", "en": "Do not disturb the spinning worms; keep the room quiet, ventilated and dry.", "ta": "கூடு கட்டும் புழுக்களைத் தொந்தரவு செய்ய வேண்டாம்; அறையை அமைதியாகவும் காற்றோட்டமாகவும் உலர்வாகவும் வைக்கவும்."},
+      {"type": "RECORD", "en": "Note the mounting date: harvest is due 5-6 days after mounting.", "ta": "மவுண்டிங் தேதியைப் பதியவும்: மவுண்டிங் செய்து 5-6 நாட்களில் அறுவடை செய்ய வேண்டும்."}
+    ]},
+    {"day": 26, "stage": "SPINNING", "is_moulting": false, "leaf_kg_per_100_dfl": 0.0, "tasks": [
+      {"type": "ENV", "en": "Maintain 24-26 °C and 60-70 % humidity; guard against heat spikes and damp air.", "ta": "24-26 °C வெப்பநிலை, 60-70 % ஈரப்பதம் பராமரிக்கவும்; வெப்ப உயர்வு மற்றும் ஈரக்காற்றிலிருந்து பாதுகாக்கவும்."},
+      {"type": "MARKET", "en": "Check today's cocoon rates and compare markets by net profit after transport; look for a shared vehicle on the Transport board.", "ta": "இன்றைய பட்டுக்கூடு விலையைப் பார்த்து, போக்குவரத்துச் செலவைக் கழித்த நிகர லாபத்தில் அங்காடிகளை ஒப்பிடவும்; போக்குவரத்துப் பகிர்வுப் பலகையில் பகிர்ந்து செல்லும் வாகனத்தைத் தேடவும்."}
+    ]},
+    {"day": 27, "stage": "SPINNING", "is_moulting": false, "leaf_kg_per_100_dfl": 0.0, "tasks": [
+      {"type": "ENV", "en": "Keep ventilation steady while the cocoons harden.", "ta": "கூடுகள் கெட்டியாகும் வரை காற்றோட்டத்தைச் சீராக வைக்கவும்."},
+      {"type": "MARKET", "en": "Choose the market and fix transport for harvest day; arrange clean bamboo trays or ventilated crates.", "ta": "அறுவடை நாளுக்கான அங்காடியைத் தேர்ந்தெடுத்து போக்குவரத்தை உறுதி செய்யவும்; சுத்தமான மூங்கில் தட்டுகள் அல்லது காற்றோட்டமுள்ள கூடைகளை ஏற்பாடு செய்யவும்."}
+    ]},
+    {"day": 28, "stage": "HARVEST", "is_moulting": false, "leaf_kg_per_100_dfl": 0.0, "tasks": [
+      {"type": "HARVEST", "en": "Harvest cocoons 5-6 days after mounting; remove the floss and sort out double, flimsy, stained and deformed cocoons.", "ta": "மவுண்டிங் செய்து 5-6 நாட்களுக்குப் பின் கூடுகளை அறுவடை செய்யவும்; கூட்டின் மேல் உள்ள பஞ்சை அகற்றி, இரட்டை, மெல்லிய, கறைபடிந்த, உருச்சிதைந்த கூடுகளைப் பிரித்தெடுக்கவும்."},
+      {"type": "MARKET", "en": "Carry cocoons in clean, airy trays to the chosen market early in the morning; avoid stacking and midday heat.", "ta": "சுத்தமான, காற்றோட்டமுள்ள தட்டுகளில் அதிகாலையிலேயே கூடுகளைத் தேர்ந்தெடுத்த அங்காடிக்குக் கொண்டு செல்லவும்; அடுக்கி வைப்பதையும் நண்பகல் வெயிலையும் தவிர்க்கவும்."},
+      {"type": "DISINFECT", "en": "After harvest, clean and disinfect the rearing house and all appliances for the next crop; burn or bury all litter.", "ta": "அறுவடைக்குப் பின் அடுத்த பயிருக்காக புழு வளர்ப்பு மனை மற்றும் உபகரணங்களைச் சுத்தம் செய்து கிருமிநீக்கம் செய்யவும்; கழிவுகளை எரிக்கவும் அல்லது புதைக்கவும்."}
+    ]}
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "_meta": {
+    "note": "18 taluk clusters used for farmer registration and ONE Open-Meteo forecast per cluster (never per farmer). Coordinates are approximate anchor-town positions."
+  },
+  "clusters": [
+    {"cluster_code": "TC_DHARMAPURI", "name_en": "Dharmapuri–Palacode", "name_ta": "தர்மபுரி–பாலக்கோடு", "district": "Dharmapuri", "anchor_town": "Dharmapuri", "latitude": 12.1211, "longitude": 78.1582},
+    {"cluster_code": "TC_HARUR", "name_en": "Harur–Pappireddipatti", "name_ta": "அரூர்–பாப்பிரெட்டிப்பட்டி", "district": "Dharmapuri", "anchor_town": "Harur", "latitude": 12.0510, "longitude": 78.4790},
+    {"cluster_code": "TC_HOSUR", "name_en": "Hosur–Denkanikottai", "name_ta": "ஓசூர்–தேன்கனிக்கோட்டை", "district": "Krishnagiri", "anchor_town": "Hosur", "latitude": 12.7409, "longitude": 77.8253},
+    {"cluster_code": "TC_KRISHNAGIRI", "name_en": "Krishnagiri–Uthangarai", "name_ta": "கிருஷ்ணகிரி–ஊத்தங்கரை", "district": "Krishnagiri", "anchor_town": "Krishnagiri", "latitude": 12.5186, "longitude": 78.2137},
+    {"cluster_code": "TC_SALEM", "name_en": "Salem–Attur", "name_ta": "சேலம்–ஆத்தூர்", "district": "Salem", "anchor_town": "Salem", "latitude": 11.6643, "longitude": 78.1460},
+    {"cluster_code": "TC_NAMAKKAL", "name_en": "Namakkal–Rasipuram", "name_ta": "நாமக்கல்–ராசிபுரம்", "district": "Namakkal", "anchor_town": "Namakkal", "latitude": 11.2189, "longitude": 78.1677},
+    {"cluster_code": "TC_ERODE", "name_en": "Erode–Perundurai", "name_ta": "ஈரோடு–பெருந்துறை", "district": "Erode", "anchor_town": "Erode", "latitude": 11.3410, "longitude": 77.7172},
+    {"cluster_code": "TC_GOBI", "name_en": "Gobichettipalayam–Sathyamangalam", "name_ta": "கோபிசெட்டிபாளையம்–சத்தியமங்கலம்", "district": "Erode", "anchor_town": "Gobichettipalayam", "latitude": 11.4541, "longitude": 77.4425},
+    {"cluster_code": "TC_TIRUPPUR", "name_en": "Tiruppur–Avinashi", "name_ta": "திருப்பூர்–அவிநாசி", "district": "Tiruppur", "anchor_town": "Tiruppur", "latitude": 11.1085, "longitude": 77.3411},
+    {"cluster_code": "TC_UDUMALPET", "name_en": "Udumalpet–Madathukulam", "name_ta": "உடுமலைப்பேட்டை–மடத்துக்குளம்", "district": "Tiruppur", "anchor_town": "Udumalpet", "latitude": 10.5886, "longitude": 77.2479},
+    {"cluster_code": "TC_COIMBATORE", "name_en": "Coimbatore–Pollachi", "name_ta": "கோயம்புத்தூர்–பொள்ளாச்சி", "district": "Coimbatore", "anchor_town": "Coimbatore", "latitude": 11.0168, "longitude": 76.9558},
+    {"cluster_code": "TC_VANIYAMBADI", "name_en": "Vaniyambadi–Tirupattur", "name_ta": "வாணியம்பாடி–திருப்பத்தூர்", "district": "Tirupathur", "anchor_town": "Vaniyambadi", "latitude": 12.6819, "longitude": 78.6200},
+    {"cluster_code": "TC_VELLORE", "name_en": "Vellore–Gudiyatham", "name_ta": "வேலூர்–குடியாத்தம்", "district": "Vellore", "anchor_town": "Vellore", "latitude": 12.9165, "longitude": 79.1325},
+    {"cluster_code": "TC_THENI", "name_en": "Theni–Periyakulam", "name_ta": "தேனி–பெரியகுளம்", "district": "Theni", "anchor_town": "Theni", "latitude": 10.0104, "longitude": 77.4768},
+    {"cluster_code": "TC_MADURAI", "name_en": "Madurai–Melur", "name_ta": "மதுரை–மேலூர்", "district": "Madurai", "anchor_town": "Madurai", "latitude": 9.9252, "longitude": 78.1198},
+    {"cluster_code": "TC_DINDIGUL", "name_en": "Dindigul–Palani", "name_ta": "திண்டுக்கல்–பழனி", "district": "Dindigul", "anchor_town": "Dindigul", "latitude": 10.3673, "longitude": 77.9803},
+    {"cluster_code": "TC_TENKASI", "name_en": "Tenkasi–Sankarankovil", "name_ta": "தென்காசி–சங்கரன்கோவில்", "district": "Tenkasi", "anchor_town": "Tenkasi", "latitude": 8.9604, "longitude": 77.3152},
+    {"cluster_code": "TC_PUDUKKOTTAI", "name_en": "Pudukkottai–Aranthangi", "name_ta": "புதுக்கோட்டை–அறந்தாங்கி", "district": "Pudukkottai", "anchor_town": "Pudukkottai", "latitude": 10.3797, "longitude": 78.8208}
+  ]
+}
