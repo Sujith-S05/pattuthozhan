@@ -1,154 +1,156 @@
-# PattuThozhan (TN-SeriSmart)
+<div align="center">
+  <img src="./frontend/public/icon.svg" width="100" alt="PattuThozhan logo">
+  <h1>PattuThozhan</h1>
+  <p><strong>A digital companion for Tamil Nadu's sericulture community</strong></p>
+  <p>Farmer tools, local support, and market information — in Tamil and English.</p>
 
-Bilingual (Tamil + English) web app for Tamil Nadu's bivoltine sericulture ecosystem.
+  <a href="https://sujith-s05.github.io/pattuthozhan/">Open the app</a>
+</div>
 
-Build status: **Phases 1-4 complete**, with username/password accounts, private admin access, and sale histories added.
+<p align="center">
+  <img alt="Built with FastAPI" src="https://img.shields.io/badge/API-FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white">
+  <img alt="Built with React" src="https://img.shields.io/badge/Web-React-149ECA?style=for-the-badge&logo=react&logoColor=white">
+  <img alt="MongoDB database" src="https://img.shields.io/badge/Database-MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white">
+  <img alt="Tamil and English" src="https://img.shields.io/badge/Languages-Tamil%20%2B%20English-8B5CF6?style=for-the-badge">
+</p>
 
-| Phase | Scope |
-|-------|-------|
-| 1 | Repo layout, `.env.example`, Beanie + PyMongo Async setup, all MongoDB models/indexes, seed script, FastAPI core with health + Farmer/Passbook CRUD |
-| 2 | 3-tier cocoon price pipeline, Net-Profit Router + Transport Share, Open-Meteo weather worker + instar rule engine |
-| 3 | React (Vite) + Tailwind bilingual frontend for GitHub Pages, using HashRouter and a repository-aware Vite base |
-| 4 | Subsidy UI, AI cocoon pre-grader, GitHub Actions + Render config, end-to-end verification |
+PattuThozhan (TN-SeriSmart) is a bilingual web app for Tamil Nadu's bivoltine
+sericulture ecosystem. It brings crop planning, farmer passbooks, DFL ordering,
+market tools, and local support into one role-based workspace.
 
-## Repository layout
+## What you can do
 
-```
-pattuthozhan/
-├── .env.example
-├── .gitignore
-├── README.md
+| Workspace | Highlights |
+| --- | --- |
+| **Farmers** | Track mulberry plots and silkworm batches, follow the 28-day Crop Guard timeline, order DFLs, compare markets, coordinate transport, and view subsidies. |
+| **DFL suppliers** | Review orders by delivery date, view order history, and update order status. |
+| **Cocoon buyers** | Browse market information and review purchases linked to their account. |
+| **Sericulture Officers** | Sign in to an administrator-created account and privately respond to farmers in their taluk cluster. |
+| **Administrators** | Manage officer access and review recorded sales; admin access is configured with a backend secret. |
+| **All signed-in roles** | Browse shared, read-only farmer passbooks and use Tamil or English. |
+
+### A few product details
+
+- **Account access:** Farmers, buyers, and suppliers register with a unique username
+  and password. Officer accounts are provisioned by an administrator.
+- **Batch tracking:** Add plots and batches, review active crop stages and progress,
+  update a batch status, and revisit completed or failed cycles.
+- **DFL orders:** Choose a future delivery date on the **5th, 10th, 15th, 20th,
+  or 25th**. Suppliers see the farmer, location, quantity, and delivery date.
+- **Private messages:** Farmers can contact registered suppliers and verified
+  Sericulture Officers serving their taluk cluster.
+- **Market and support tools:** Compare cocoon-market routes, coordinate shared
+  transport from source to destination, and find subsidy information and guidance.
+- **Price and grading tools:** View available cocoon-price data and use the cocoon
+  image pre-grader. The pre-grader is indicative—not an official grade.
+
+## Project structure
+
+```text
+.
 ├── backend/
-│   ├── requirements.txt
 │   ├── app/
-│   │   ├── main.py            FastAPI app, CORS, error handlers
-│   │   ├── config.py          settings from env / .env
-│   │   ├── db.py              AsyncMongoClient + init_beanie
-│   │   ├── seed.py            python -m app.seed
-│   │   ├── constants.py
-│   │   ├── data/              taluk_clusters, cocoon_markets, schemes, instar_schedule (JSON)
-│   │   ├── models/            Beanie documents + indexes
-│   │   ├── schemas/           API request/response models
-│   │   ├── routers/           health, reference, farmers, prices, markets, schemes, vision
-│   │   ├── services/          price/weather rules, routing, ingestion, eligibility, grading
-│   │   └── utils/time.py
-│   ├── jobs/                  standalone CLI jobs (Phase 2)
-│   └── scripts/verify_phase1.py
-├── frontend/                  React + Vite + Tailwind farmer app (Phase 3)
-├── .github/workflows/
-│   ├── deploy-pages.yml
-│   └── scheduled-pipelines.yml
-└── render.yaml
+│   │   ├── models/       Beanie documents and indexes
+│   │   ├── routers/      FastAPI endpoints
+│   │   ├── schemas/      Request and response models
+│   │   └── services/     Price, weather, routing, and grading logic
+│   ├── jobs/             Scheduled data pipelines
+│   └── requirements.txt
+├── frontend/             React + Vite web app
+├── .github/workflows/    Pages deployment and scheduled jobs
+├── render.yaml           Render API deployment blueprint
+└── README.md
 ```
 
-## Run Phase 1 locally
+## Run locally
 
-```bash
-# 1. MongoDB (pick one)
-docker run -d --name pattu-mongo -p 27017:27017 mongo:7
-#    or install MongoDB Community, or use an Atlas M0 URI in MONGODB_URI
+### 1. Configure MongoDB and environment
 
-# 2. Environment file (repo root)
-cp .env.example .env              # Windows PowerShell: Copy-Item .env.example .env
+Start a local MongoDB instance, or use a MongoDB Atlas URI. From the repository
+root, copy the example environment file:
 
-# 3. Python environment
+```powershell
+Copy-Item .env.example .env
+```
+
+Set `MONGODB_URI` in `.env`. Configure `ADMIN_API_KEY` if you need administrator
+access. Keep real credentials in environment variables or untracked `.env` files;
+never commit them.
+
+### 2. Install and start the backend
+
+```powershell
 cd backend
 python -m venv .venv
-source .venv/bin/activate         # Windows PowerShell: .venv\Scripts\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-
-# 4. Seed and run
 python -m app.seed
 uvicorn app.main:app --reload --port 8000
-
-# 5. In a second terminal (same venv, inside backend/)
-python -m scripts.verify_phase1
 ```
 
-Interactive API docs: http://localhost:8000/api/docs
+The interactive API documentation is available at
+[`http://localhost:8000/api/docs`](http://localhost:8000/api/docs).
 
-## Run Phase 3 locally
+### 3. Install and start the frontend
 
-Start MongoDB and the backend using the steps above. In a second terminal:
+In a second terminal:
 
-```bash
+```powershell
 cd frontend
-cp .env.example .env.local    # Windows PowerShell: Copy-Item .env.example .env.local
+Copy-Item .env.example .env.local
 npm install
 npm run dev
 ```
 
-Open the Vite URL (normally http://localhost:5173). To verify the production bundle, run
-`npm run build` from `frontend/`. The frontend uses `HashRouter`; in GitHub Actions, `vite.config.js`
-derives the Pages asset base from `GITHUB_REPOSITORY`. Set `VITE_API_BASE_URL` to the backend URL
-in the Pages build environment.
+Open the Vite URL shown in the terminal (usually
+[`http://localhost:5173`](http://localhost:5173)). Set `VITE_API_BASE_URL` in
+`.env.local` if the API is not running at the frontend's configured default.
+Build the production bundle with `npm run build`.
 
-## Phase 4: deployment and decision tools
+## Deployment
 
-The subsidy navigator checks the connected farmer passbook against active `schemes` documents.
-Seed rules marked `verified: false` are only indicative; verify current G.O. details with the
-Department of Sericulture before applying. The cocoon pre-grader uses Roboflow when both
-`ROBOFLOW_API_KEY` and `ROBOFLOW_MODEL_ID` are configured. Without a key, it returns a clearly
-labeled deterministic image heuristic, not a trained or official grade. Roboflow class labels
-must identify good/healthy cocoons or defects (for example `good_cocoon` and `defective_cocoon`).
+- **API:** Create a Render Blueprint from `render.yaml` and configure `MONGODB_URI`
+  and `ADMIN_API_KEY` in Render. Run `python -m app.seed` once against the
+  production database before first use.
+- **Web app:** Enable GitHub Pages with **GitHub Actions** as the source. Configure
+  the Actions variable `VITE_API_BASE_URL` with the deployed API URL.
+- **Scheduled jobs:** Configure the `MONGODB_URI` Actions secret. Price ingestion
+  and weather updates are defined in the scheduled workflow and can also be run
+  manually from the Actions tab.
 
-For local admin price entry, configure `ADMIN_API_KEY` in the root or `backend/.env` and restart
-FastAPI. Sign in through the Admin role to use the Rate Desk and Admin console. Keep real keys in
-environment variables or untracked `.env` files; never commit them.
+Seeded prices are synthetic demo data, not official auction results. Verify current
+scheme orders and eligibility with the Department of Sericulture before applying.
+The subsidy navigator provides information and guidance; it does not itself submit
+an application.
 
-### Deployment configuration
+## Verification
 
-* **Render API:** create a Blueprint from `render.yaml`; provide `MONGODB_URI` and `ADMIN_API_KEY`
-  in the Render dashboard. The blueprint defaults CORS to `https://sujith-s05.github.io`; adjust
-  `CORS_ORIGINS` if the Pages owner or custom domain differs.
-  Before first use, run `python -m app.seed` once from `backend/` with the Atlas URI configured.
-  Seeded prices are synthetic demo data and are labeled as such; they are not official auction rates.
-* **GitHub Pages:** enable Pages with **GitHub Actions** as the source, then add the repository
-  Actions variable `VITE_API_BASE_URL` with the deployed Render API URL (for example,
-  `https://pattuthozhan-api.onrender.com`). The deploy workflow fails early when it is missing.
-* **Scheduled jobs:** add the `MONGODB_URI` Actions secret; `MONGODB_DB_NAME` is optional. The
-  official Tamil Nadu cocoon-market bulletin URL is configured by default and can be overridden
-  with the `TN_SERI_PRICE_URL` Actions variable. Weather runs every six hours; price ingestion
-  runs at 12:30 UTC (6:00 PM IST). Both can also be started manually from the Actions tab.
+Run the backend tests:
 
-### End-to-end verification checklist
+```powershell
+cd backend
+python -m pytest -q
+```
 
-1. Start MongoDB, seed reference data and demo prices, then run FastAPI and Vite locally.
-2. Create farmer, cocoon-buyer, and worm-supplier accounts with unique usernames and passwords.
-   Verify each account opens the correct workspace.
-3. Check the Crop Guard schedule and Tamil speech control; verify that market routes show ranked
-   results and stale-price indicators.
-4. Create a transport share, confirm it appears in the board, and join it from another farmer account.
-5. Submit a valid manual rate in the Rate Desk, record a farmer sale with the invited buyer's phone,
-   then confirm that the buyer sees only that purchase and Admin sees all sales.
-6. Run the subsidy check and confirm that matches, unmet rules, and unverified-scheme warnings
-   are displayed from database records.
-7. Upload a JPEG/PNG/WebP tray image. Without Roboflow credentials, confirm the result is labeled
-   as demo; with valid credentials and supported model classes, confirm the model result and market
-   floor-price reference.
-8. Check `GET /api/health`, `GET /api/health?deep=true`, then configure Render and Pages and verify
-   the deployed API URL, CORS origin, Pages routes, and both manually dispatched scheduled jobs.
+Build the frontend:
 
-## Account access, DFL orders, and sale history
+```powershell
+cd frontend
+npm run build
+```
 
-Farmers, cocoon buyers, and worm suppliers create accounts with a globally unique username and a
-password of at least 6 characters. Passwords are stored as salted PBKDF2 hashes. Admins continue
-to sign in with the backend `ADMIN_API_KEY`. Sessions expire after 12 hours and are revoked on
-sign-out.
+## Data and account notes
 
-Farmers can request silkworm disease-free layings (DFLs) from suppliers in their taluk cluster.
-Requested delivery dates are limited to today through 14 days ahead. Suppliers see only orders
-assigned to them, including the farmer username, village, quantity, and requested date, and can
-accept, decline, or complete each order.
+- Passwords are stored as salted PBKDF2 hashes; sessions expire after 12 hours.
+- The admin key is a backend secret. Do not put it in frontend configuration or
+  commit it to the repository.
+- Shared farmer passbooks omit direct contact details and land survey numbers.
+- Seeded scheme records are illustrative until verified details are entered.
+- Market coordinates are approximate town centres; confirm routes and advice with
+  local officials.
 
-Farmers can record their own sale transactions. Entering the phone number of a buyer links the sale
-to that buyer account; buyers can view only their linked purchases, while admins can review all
-sales. Sale fields include auction date, market, cocoon variety, weight, and rate. Market and price
-browsing remains available to both farmer and buyer roles.
+---
 
-## Notes
-
-* Calendar dates are stored as `YYYY-MM-DD` strings; instants are UTC datetimes.
-* Seeded cocoon prices are **synthetic demo data** (tagged `SEED_DEMO_V1`), not official auction results.
-* Seeded schemes are **illustrative**: `verified` is `false` and `go_number` is empty until an admin enters the real G.O. details.
-* Market coordinates are approximate town centres; refine them against the official directory.
+<div align="center">
+  <sub>Built for Tamil Nadu's sericulture community · தமிழ் + English</sub>
+</div>
