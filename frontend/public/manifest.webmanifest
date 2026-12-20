@@ -1,0 +1,17 @@
+{
+  "name": "PattuThozhan",
+  "short_name": "PattuThozhan",
+  "description": "Tamil Nadu sericulture crop and market companion",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f7f1",
+  "theme_color": "#174f3b",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

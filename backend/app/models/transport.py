@@ -27,6 +27,7 @@ class TransportShare(Document):
     harvest_date: IsoDate
     departure_time: str = Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$", description="24h HH:MM, IST")
     vehicle_type: VehicleType
+    host_load_kg: float = Field(default=0, ge=0)
     capacity_kg: float = Field(gt=0)
     total_trip_cost_inr: float = Field(ge=0, description="Fuel/hire cost to be split")
     max_participants: int = Field(ge=2, le=12)

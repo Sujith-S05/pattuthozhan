@@ -8,10 +8,11 @@ from datetime import date
 from typing import Any, Optional
 
 from beanie import PydanticObjectId
-from fastapi import APIRouter, HTTPException, Query, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 
 from app.models import Alert, ActiveBatch, Farmer, MulberryPlot
 from app.models.common import BatchStatus, SericultureCategory, normalise_phone
+from app.security import require_farmer_owner
 from app.schemas.farmer import (
     BatchCreate,
     BatchOut,
@@ -27,7 +28,11 @@ from app.schemas.farmer import (
 )
 from app.utils.time import today_ist
 
-router = APIRouter(prefix="/api/farmers", tags=["Farmers & Passbook"])
+router = APIRouter(
+    prefix="/api/farmers",
+    tags=["Farmers & Passbook"],
+    dependencies=[Depends(require_farmer_owner)],
+)
 
 # Sanity window for chawki_arrival_date, to catch typos such as the wrong year.
 MAX_ARRIVAL_OFFSET_DAYS = 90

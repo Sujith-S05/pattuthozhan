@@ -1,0 +1,74 @@
+name: Scheduled data pipelines
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+    - cron: "30 12 * * *"
+  workflow_dispatch:
+    inputs:
+      pipeline:
+        description: Which pipeline to run
+        required: true
+        type: choice
+        options:
+          - both
+          - weather
+          - prices
+        default: both
+
+permissions:
+  contents: read
+
+jobs:
+  sync-weather:
+    if: github.event_name == 'schedule' && github.event.schedule == '0 */6 * * *' || github.event_name == 'workflow_dispatch' && (inputs.pipeline == 'weather' || inputs.pipeline == 'both')
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      MONGODB_URI: ${{ secrets.MONGODB_URI }}
+      MONGODB_DB_NAME: ${{ vars.MONGODB_DB_NAME }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install backend dependencies
+        run: pip install -r requirements.txt
+      - name: Sync weather forecasts
+        run: python jobs/sync_weather.py
+
+  ingest-prices:
+    if: github.event_name == 'schedule' && github.event.schedule == '30 12 * * *' || github.event_name == 'workflow_dispatch' && (inputs.pipeline == 'prices' || inputs.pipeline == 'both')
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      MONGODB_URI: ${{ secrets.MONGODB_URI }}
+      MONGODB_DB_NAME: ${{ vars.MONGODB_DB_NAME }}
+      TN_SERI_PRICE_URL: ${{ vars.TN_SERI_PRICE_URL }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install backend dependencies
+        run: pip install -r requirements.txt
+      - name: Require an accessible cocoon-price bulletin
+        run: |
+          if [ -z "$TN_SERI_PRICE_URL" ]; then
+            echo "::error::Set the TN_SERI_PRICE_URL Actions variable to an accessible daily bulletin before enabling scheduled price ingestion."
+            exit 1
+          fi
+      - name: Ingest daily cocoon prices
+        run: python jobs/ingest_prices.py

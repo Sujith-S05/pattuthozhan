@@ -27,12 +27,17 @@ class Settings(BaseSettings):
     mongodb_server_selection_timeout_ms: int = Field(default=5000, ge=500)
 
     # Comma-separated list. Kept as a plain string so Render/GitHub env UIs stay simple.
-    cors_origins: str = "http://localhost:5173"
+    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     admin_api_key: str = ""
+    msg91_auth_key: str = ""
+    msg91_template_id: str = ""
+    msg91_api_base_url: str = "https://control.msg91.com/api/v5/otp"
+    dev_otp_mode: bool = False
     ors_api_key: str = ""
     roboflow_api_key: str = ""
     roboflow_model_id: str = ""
+    tn_seri_price_url: str = ""
     weather_cache_ttl_hours: int = Field(default=12, ge=1, le=72)
 
     @property

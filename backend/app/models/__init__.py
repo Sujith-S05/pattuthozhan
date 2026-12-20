@@ -1,5 +1,7 @@
 """Beanie documents. Add every new Document class to ALL_DOCUMENT_MODELS so init_beanie sees it."""
 from app.models.alert import Alert
+from app.models.auth import AccountInvitation, AccountRole, AuthSession, OtpAttempt
+from app.models.buyer import CocoonBuyer, CocoonSale
 from app.models.distance import DistanceCache
 from app.models.farmer import ActiveBatch, Farmer, MulberryPlot
 from app.models.market import CocoonMarket, GeoPoint
@@ -17,18 +19,29 @@ ALL_DOCUMENT_MODELS = [
     DistanceCache,
     TransportShare,
     Scheme,
+    AccountInvitation,
+    AuthSession,
+    OtpAttempt,
+    CocoonBuyer,
+    CocoonSale,
 ]
 
 __all__ = [
     "ALL_DOCUMENT_MODELS",
+    "AccountInvitation",
+    "AccountRole",
     "ActiveBatch",
     "Alert",
+    "AuthSession",
+    "CocoonBuyer",
+    "CocoonSale",
     "CocoonMarket",
     "CocoonMarketPrice",
     "DistanceCache",
     "Farmer",
     "GeoPoint",
     "MulberryPlot",
+    "OtpAttempt",
     "Scheme",
     "TransportShare",
     "WeatherCache",
