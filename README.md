@@ -147,7 +147,7 @@ npm run build
 - Shared farmer passbooks omit direct contact details and land survey numbers.
 - Seeded scheme records are illustrative until verified details are entered.
 - Market coordinates are approximate town centres; confirm routes and advice with
-  local officials..
+  local officials.
 
 ---
 
