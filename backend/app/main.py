@@ -17,7 +17,20 @@ from pymongo.errors import AutoReconnect, DuplicateKeyError
 from app import __version__
 from app.config import get_settings
 from app.db import close_db, init_db
-from app.routers import auth, farmers, health, markets, prices, reference, sales, schemes, vision, worms
+from app.routers import (
+    auth,
+    chat,
+    farmers,
+    health,
+    markets,
+    prices,
+    reference,
+    sales,
+    schemes,
+    shared_passbooks,
+    vision,
+    worms,
+)
 
 logger = logging.getLogger("pattuthozhan")
 
@@ -60,7 +73,9 @@ def create_app() -> FastAPI:
     app.include_router(health.router)
     app.include_router(reference.router)
     app.include_router(farmers.router)
+    app.include_router(shared_passbooks.router)
     app.include_router(auth.router)
+    app.include_router(chat.router)
     app.include_router(worms.router)
     app.include_router(sales.router)
     app.include_router(prices.router)

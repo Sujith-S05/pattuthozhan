@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import {
   Activity,
+  BookOpen,
   Camera,
   CalendarDays,
   CircleHelp,
@@ -8,7 +9,10 @@ import {
   Leaf,
   LogOut,
   MapPinned,
+  MessageCircle,
+  PackageCheck,
   ShoppingBasket,
+  Settings,
   Sprout,
   Truck,
   Upload,
@@ -28,6 +32,10 @@ import BuyerDashboard from "./pages/BuyerDashboard";
 import SalesHistory from "./pages/SalesHistory";
 import AdminConsole from "./pages/AdminConsole";
 import WormOrders from "./pages/WormOrders";
+import PassbookDirectory from "./pages/PassbookDirectory";
+import SettingsAbout from "./pages/SettingsAbout";
+import BatchManager from "./pages/BatchManager";
+import ChatCenter from "./pages/ChatCenter";
 
 const AppContext = createContext(null);
 
@@ -55,6 +63,7 @@ function HomePage() {
   if (role === "ADMIN") return <Navigate to="/admin/accounts" replace />;
   if (role === "BUYER") return <BuyerDashboard />;
   if (role === "WORM_SUPPLIER") return <WormOrders />;
+  if (role === "SERICULTURE_OFFICER") return <ChatCenter />;
   return <Dashboard />;
 }
 
@@ -126,7 +135,7 @@ function AppLayout() {
     [language, auth, role, profile, farmer, buyer, login, logout],
   );
 
-  const navItems = role === "ADMIN"
+  const roleNavItems = role === "ADMIN"
     ? [
         { to: "/admin/accounts", label: t(language, "Admin console", "நிர்வாகம்"), icon: CircleHelp },
         { to: "/admin", label: t(language, "Rate desk", "விலை பதிவு"), icon: Upload },
@@ -134,6 +143,11 @@ function AppLayout() {
     : role === "WORM_SUPPLIER"
       ? [
           { to: "/worms", label: t(language, "DFL orders", "DFL orders"), icon: ShoppingBasket, end: true },
+          { to: "/messages", label: t(language, "Messages", "செய்திகள்"), icon: MessageCircle },
+        ]
+    : role === "SERICULTURE_OFFICER"
+      ? [
+          { to: "/messages", label: t(language, "Messages", "செய்திகள்"), icon: MessageCircle, end: true },
         ]
     : role === "BUYER"
       ? [
@@ -148,14 +162,24 @@ function AppLayout() {
           { to: "/markets", label: t(language, "Market routes", "சந்தை வழிகள்"), icon: MapPinned },
           { to: "/transport", label: t(language, "Shared transport", "பகிர்வு போக்குவரத்து"), icon: Truck },
           { to: "/schemes", label: t(language, "Subsidies", "மானியங்கள்"), icon: CircleHelp },
+          { to: "/batches", label: t(language, "My batches", "என் தொகுதிகள்"), icon: PackageCheck },
+          { to: "/messages", label: t(language, "Messages", "செய்திகள்"), icon: MessageCircle },
           { to: "/grader", label: t(language, "Cocoon grader", "கூடு தரம்"), icon: Camera },
           { to: "/sales", label: t(language, "Sale history", "விற்பனை வரலாறு"), icon: Activity },
         ];
+
+  const navItems = [
+    ...roleNavItems,
+    { to: "/passbooks", label: t(language, "Farmer passbooks", "விவசாயி கணக்குகள்"), icon: BookOpen },
+    { to: "/about", label: t(language, "Settings & About", "அமைப்புகள் மற்றும் அறிமுகம்"), icon: Settings },
+  ];
 
   const roleLabel = role === "ADMIN"
     ? t(language, "Administrator", "நிர்வாகி")
     : role === "WORM_SUPPLIER"
       ? "Worm supplier"
+    : role === "SERICULTURE_OFFICER"
+      ? t(language, "Sericulture Officer", "பட்டுவளர்ச்சி அலுவலர்")
     : role === "BUYER"
       ? t(language, "Cocoon buyer", "கூடு கொள்முதலாளர்")
       : t(language, "Farmer", "விவசாயி");
@@ -163,6 +187,8 @@ function AppLayout() {
     ? `${profile?.village || ""} · ${profile?.taluk_cluster || ""}`
     : role === "WORM_SUPPLIER"
       ? `${profile?.village || ""} · ${profile?.taluk_cluster || ""}`
+    : role === "SERICULTURE_OFFICER"
+      ? profile?.taluk_cluster || t(language, "Officer account", "அலுவலர் கணக்கு")
     : role === "BUYER"
       ? profile?.village || t(language, "Buyer account", "கொள்முதல் கணக்கு")
       : t(language, "Private admin account", "தனிப்பட்ட நிர்வாகக் கணக்கு");
@@ -240,6 +266,10 @@ function AppLayout() {
                 <Route path="/grader" element={<RoleGate roles={["FARMER", "BUYER"]}><CocoonGrader /></RoleGate>} />
                 <Route path="/sales" element={<RoleGate roles={["FARMER", "BUYER"]}><SalesHistory /></RoleGate>} />
                 <Route path="/worms" element={<RoleGate roles={["FARMER", "WORM_SUPPLIER"]}><WormOrders /></RoleGate>} />
+                <Route path="/batches" element={<RoleGate roles={["FARMER"]}><BatchManager /></RoleGate>} />
+                <Route path="/messages" element={<RoleGate roles={["FARMER", "WORM_SUPPLIER", "SERICULTURE_OFFICER"]}><ChatCenter /></RoleGate>} />
+                <Route path="/passbooks" element={<PassbookDirectory />} />
+                <Route path="/about" element={<SettingsAbout />} />
                 <Route path="/admin" element={<RoleGate roles={["ADMIN"]}><AdminRates /></RoleGate>} />
                 <Route path="/admin/accounts" element={<RoleGate roles={["ADMIN"]}><AdminConsole /></RoleGate>} />
                 <Route path="*" element={<HomePage />} />

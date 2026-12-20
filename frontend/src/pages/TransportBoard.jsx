@@ -158,10 +158,18 @@ export default function TransportBoard() {
                 <div className="ride-card-top">
                   <div className="ride-icon"><Truck size={19} /></div>
                   <div className="flex-1 min-w-0">
-                    <p className="eyebrow">{ride.destination_market_code.replace("TN_", "")}</p>
-                    <h3>{ride.host_name} <span>· {ride.origin_village}</span></h3>
+                    <p className="eyebrow">{t(language, "SHARED ROUTE", "பகிர்வு வழி")}</p>
+                    <h3>{ride.host_name}</h3>
                   </div>
                   <span className="ride-open-badge">{t(language, "Open", "திறந்துள்ளது")}</span>
+                </div>
+                <div className="ride-route">
+                  <div><small>{t(language, "FROM", "தொடக்கம்")}</small><strong>{ride.origin_village}</strong></div>
+                  <ArrowRight size={17} />
+                  <div><small>{t(language, "TO", "சேருமிடம்")}</small><strong>
+                    {markets.find((market) => market.code === ride.destination_market_code)?.[language === "ta" ? "name_ta" : "name"]
+                      || ride.destination_market_code.replace("TN_", "")}
+                  </strong></div>
                 </div>
                 <div className="ride-meta">
                   <span><CalendarDays size={14} /> {ride.harvest_date}</span>
@@ -198,6 +206,10 @@ export default function TransportBoard() {
             </div>
           </div>
           <form className="stacked-form" onSubmit={createShare}>
+            <label className="field">
+              <span>{t(language, "Source location", "புறப்படும் இடம்")}</span>
+              <input value={farmer?.village || ""} readOnly placeholder={t(language, "Set your village in the farmer profile", "விவசாயி சுயவிவரத்தில் கிராமத்தை அமைக்கவும்")} />
+            </label>
             <label className="field">
               <span>{t(language, "Destination market", "செல்லும் சந்தை")}</span>
               <select name="destination_market_code" value={form.destination_market_code} onChange={updateForm} required>

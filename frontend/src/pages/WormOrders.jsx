@@ -4,11 +4,48 @@ import { apiRequest, localDateString } from "../lib/api";
 import { useApp } from "../App";
 import "./WormOrders.css";
 
-function dateBounds() {
-  const min = new Date();
-  const max = new Date();
-  max.setDate(max.getDate() + 14);
-  return { min: localDateString(min), max: localDateString(max) };
+const ALLOWED_DELIVERY_DAYS = [5, 10, 15, 20, 25];
+
+function firstAvailableDate(minimum) {
+  const [year, month, day] = minimum.split("-").map(Number);
+  const candidate = new Date(year, month - 1, day);
+  while (!ALLOWED_DELIVERY_DAYS.includes(candidate.getDate())) {
+    candidate.setDate(candidate.getDate() + 1);
+  }
+  return localDateString(candidate);
+}
+
+function isAllowedDeliveryDate(value, minimum) {
+  return value >= minimum && ALLOWED_DELIVERY_DAYS.includes(Number(value.slice(-2)));
+}
+
+function groupOrdersByDate(orders) {
+  const groups = new Map();
+  for (const order of orders) {
+    const group = groups.get(order.requested_date) || [];
+    group.push(order);
+    groups.set(order.requested_date, group);
+  }
+  return [...groups.entries()].sort(([dateA], [dateB]) => dateA.localeCompare(dateB));
+}
+
+function OrderGroups({ orders, supplierView, onStatus, emptyMessage }) {
+  const groups = groupOrdersByDate(orders);
+  if (groups.length === 0) return <p className="quiet-note">{emptyMessage}</p>;
+  return (
+    <div className="worm-date-groups">
+      {groups.map(([date, dateOrders]) => (
+        <section className="worm-date-group" key={date}>
+          <h3><CalendarDays size={16} /> Delivery date: {date}</h3>
+          <div className="worm-order-list">
+            {dateOrders.map((order) => (
+              <OrderCard key={order.id} order={order} supplierView={supplierView} onStatus={onStatus} />
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
 }
 
 function OrderCard({ order, supplierView, onStatus }) {
@@ -46,12 +83,12 @@ function OrderCard({ order, supplierView, onStatus }) {
 export default function WormOrders() {
   const { role, profile, auth, login } = useApp();
   const supplierView = role === "WORM_SUPPLIER";
-  const bounds = useMemo(dateBounds, []);
+  const minDate = useMemo(() => localDateString(new Date()), []);
   const [suppliers, setSuppliers] = useState([]);
   const [orders, setOrders] = useState([]);
   const [supplierId, setSupplierId] = useState("");
   const [quantity, setQuantity] = useState("");
-  const [requestedDate, setRequestedDate] = useState(bounds.min);
+  const [requestedDate, setRequestedDate] = useState(() => firstAvailableDate(minDate));
   const [username, setUsername] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -59,6 +96,7 @@ export default function WormOrders() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const validRequestedDate = isAllowedDeliveryDate(requestedDate, minDate);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -229,12 +267,12 @@ export default function WormOrders() {
                     onChange={(event) => setQuantity(event.target.value)} required />
                 </label>
                 <label className="field"><span>Requested delivery date</span>
-                  <input type="date" min={bounds.min} max={bounds.max} value={requestedDate}
+                  <input type="date" min={minDate} value={requestedDate}
                     onChange={(event) => setRequestedDate(event.target.value)} required />
                 </label>
-                <p className="quiet-note">Dates are limited to today through {bounds.max} (14 days ahead).</p>
+                <p className="quiet-note">Choose the 5th, 10th, 15th, 20th, or 25th of any month. The supplier manages batch timing.</p>
                 <button className="button button-primary button-wide" type="submit"
-                  disabled={busy || !supplierId || !quantity || !requestedDate}>
+                  disabled={busy || !supplierId || !quantity || !validRequestedDate}>
                   {busy ? "Sending request..." : "Send order request"} <PackageCheck size={16} />
                 </button>
               </form>
@@ -260,24 +298,54 @@ export default function WormOrders() {
         </div>
       )}
 
-      <section className="worm-panel worm-orders-panel">
-        <div className="worm-panel-heading">
-          <PackageCheck size={19} />
-          <div>
-            <h2>{supplierView ? "Incoming orders" : "My DFL requests"}</h2>
-            <p>{supplierView ? "Farmer username, location, quantity, and requested date." : "Track supplier responses to your requests."}</p>
+      {supplierView ? (
+        <>
+          <section className="worm-panel worm-orders-panel">
+            <div className="worm-panel-heading">
+              <PackageCheck size={19} />
+              <div><h2>Orders by delivery date</h2><p>Pending and accepted farmer requests, grouped by requested date.</p></div>
+            </div>
+            {loading ? <p className="quiet-note">Loading orders...</p> : (
+              <OrderGroups
+                orders={orders.filter((order) => ["PENDING", "ACCEPTED"].includes(order.status))}
+                supplierView
+                onStatus={updateStatus}
+                emptyMessage="No pending or accepted orders."
+              />
+            )}
+          </section>
+          <section className="worm-panel worm-orders-panel">
+            <div className="worm-panel-heading">
+              <PackageCheck size={19} />
+              <div><h2>Order history</h2><p>Completed and declined requests, grouped by delivery date.</p></div>
+            </div>
+            {loading ? <p className="quiet-note">Loading order history...</p> : (
+              <OrderGroups
+                orders={orders.filter((order) => ["COMPLETED", "REJECTED"].includes(order.status))}
+                supplierView
+                onStatus={updateStatus}
+                emptyMessage="Completed or declined orders will appear here."
+              />
+            )}
+          </section>
+        </>
+      ) : (
+        <section className="worm-panel worm-orders-panel">
+          <div className="worm-panel-heading">
+            <PackageCheck size={19} />
+            <div><h2>My DFL requests</h2><p>Track supplier responses to your requests.</p></div>
           </div>
-        </div>
-        {loading ? <p className="quiet-note">Loading orders...</p> : orders.length === 0 ? (
-          <p className="quiet-note">{supplierView ? "No farmer orders yet." : "You have not placed any DFL requests yet."}</p>
-        ) : (
-          <div className="worm-order-list">
-            {orders.map((order) => (
-              <OrderCard key={order.id} order={order} supplierView={supplierView} onStatus={updateStatus} />
-            ))}
-          </div>
-        )}
-      </section>
+          {loading ? <p className="quiet-note">Loading orders...</p> : orders.length === 0 ? (
+            <p className="quiet-note">You have not placed any DFL requests yet.</p>
+          ) : (
+            <div className="worm-order-list">
+              {orders.map((order) => (
+                <OrderCard key={order.id} order={order} supplierView={false} onStatus={updateStatus} />
+              ))}
+            </div>
+          )}
+        </section>
+      )}
     </section>
   );
 }

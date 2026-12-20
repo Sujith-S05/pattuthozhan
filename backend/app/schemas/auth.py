@@ -93,6 +93,33 @@ class AdminLoginIn(BaseModel):
     admin_api_key: str = Field(min_length=1, max_length=256)
 
 
+class AdminOfficerCreateIn(BaseModel):
+    name: str = Field(min_length=2, max_length=120)
+    username: str = Field(min_length=3, max_length=32, pattern=r"^[A-Za-z0-9._-]+$")
+    password: str = Field(min_length=6, max_length=128)
+    taluk_cluster: str
+
+    @field_validator("username")
+    @classmethod
+    def _normalise_username(cls, value: str) -> str:
+        return value.strip().lower()
+
+    @field_validator("taluk_cluster")
+    @classmethod
+    def _valid_cluster(cls, value: str) -> str:
+        cluster = value.strip().upper()
+        if cluster not in cluster_codes():
+            raise ValueError("Select a valid taluk cluster.")
+        return cluster
+
+
+class AdminOfficerOut(BaseModel):
+    id: str
+    name: str
+    username: str
+    taluk_cluster: str
+
+
 class AuthenticatedProfile(BaseModel):
     token: str
     token_type: str = "bearer"

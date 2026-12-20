@@ -7,6 +7,7 @@ const roles = [
   { value: "FARMER", en: "Farmer", ta: "விவசாயி" },
   { value: "BUYER", en: "Cocoon buyer", ta: "கூடு வாங்குபவர்" },
   { value: "WORM_SUPPLIER", en: "Worm supplier", ta: "புழு வழங்குநர்" },
+  { value: "SERICULTURE_OFFICER", en: "Sericulture Officer", ta: "பட்டுவளர்ச்சி அலுவலர்" },
   { value: "ADMIN", en: "Admin", ta: "நிர்வாகி" },
 ];
 
@@ -150,7 +151,7 @@ export default function LoginPage({ language, setLanguage, onAuthenticated, apiO
           ))}
         </div>
 
-        {role !== "ADMIN" && (
+        {role !== "ADMIN" && role !== "SERICULTURE_OFFICER" && (
           <div className="login-roles" role="tablist" aria-label={text("Account action", "கணக்கு செயல்")}>
             <button type="button" role="tab" aria-selected={mode === "login"}
               className={mode === "login" ? "login-role login-role-active" : "login-role"}

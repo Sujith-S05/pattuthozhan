@@ -15,12 +15,15 @@ from app.models import (
     CocoonMarket,
     CocoonSale,
     Farmer,
+    SericultureOfficer,
     UsernameCredential,
     WormSupplier,
 )
 from app.models.common import normalise_phone
 from app.schemas.auth import (
+    AdminOfficerCreateIn,
     AdminLoginIn,
+    AdminOfficerOut,
     AuthenticatedProfile,
     BuyerOut,
     CredentialSetupIn,
@@ -28,7 +31,7 @@ from app.schemas.auth import (
     UsernameRegisterIn,
 )
 from app.schemas.farmer import FarmerOut
-from app.security import get_current_session, hash_password, hash_token, verify_password
+from app.security import get_current_session, hash_password, hash_token, require_roles, verify_password
 from app.utils.time import utcnow
 
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
@@ -41,7 +44,10 @@ def _normalise(value: str) -> str:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, f"Invalid phone number: {exc}") from exc
 
 
-async def _profile_by_id(profile_id: str, role: AccountRole) -> Farmer | CocoonBuyer | WormSupplier | None:
+async def _profile_by_id(
+    profile_id: str,
+    role: AccountRole,
+) -> Farmer | CocoonBuyer | WormSupplier | SericultureOfficer | None:
     try:
         object_id = PydanticObjectId(profile_id)
     except (TypeError, ValueError):
@@ -52,6 +58,8 @@ async def _profile_by_id(profile_id: str, role: AccountRole) -> Farmer | CocoonB
         return await CocoonBuyer.get(object_id)
     if role == AccountRole.WORM_SUPPLIER:
         return await WormSupplier.get(object_id)
+    if role == AccountRole.SERICULTURE_OFFICER:
+        return await SericultureOfficer.get(object_id)
     return None
 
 
@@ -79,7 +87,7 @@ async def _new_session(
 
 
 def _profile_dict(
-    profile: Farmer | CocoonBuyer | WormSupplier,
+    profile: Farmer | CocoonBuyer | WormSupplier | SericultureOfficer,
     username: str | None = None,
 ) -> tuple[str, dict]:
     if isinstance(profile, Farmer):
@@ -92,12 +100,18 @@ def _profile_dict(
             village=profile.village,
             preferred_market_code=profile.preferred_market_code,
         ).model_dump(mode="json")
-    else:
+    elif isinstance(profile, WormSupplier):
         data = {
             "id": str(profile.id),
             "name": profile.name,
             "phone": profile.phone,
             "village": profile.village,
+            "taluk_cluster": profile.taluk_cluster,
+        }
+    else:
+        data = {
+            "id": str(profile.id),
+            "name": profile.name,
             "taluk_cluster": profile.taluk_cluster,
         }
     if username:
@@ -194,7 +208,7 @@ async def password_login(payload: PasswordLoginIn) -> AuthenticatedProfile:
     if profile is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Account no longer exists.")
     profile_id, profile_data = _profile_dict(profile, credential.username)
-    return await _new_session(credential.role, profile_id, profile.phone, profile_data)
+    return await _new_session(credential.role, profile_id, getattr(profile, "phone", None), profile_data)
 
 
 @router.post("/credentials")
@@ -230,6 +244,34 @@ async def admin_login(payload: AdminLoginIn) -> AuthenticatedProfile:
     if not hmac.compare_digest(payload.admin_api_key, configured):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Admin key is invalid.")
     return await _new_session(AccountRole.ADMIN, None, None, {"name": "Administrator"})
+
+
+@router.post("/admin/officers", response_model=AdminOfficerOut, status_code=status.HTTP_201_CREATED)
+async def create_officer_account(
+    payload: AdminOfficerCreateIn,
+    _: AuthSession = Depends(require_roles(AccountRole.ADMIN)),
+) -> AdminOfficerOut:
+    if await UsernameCredential.find_one({"username": payload.username}):
+        raise HTTPException(status.HTTP_409_CONFLICT, "That username is already taken.")
+    officer = SericultureOfficer(name=payload.name, taluk_cluster=payload.taluk_cluster)
+    await officer.insert()
+    credential = UsernameCredential(
+        username=payload.username,
+        password_hash=hash_password(payload.password),
+        role=AccountRole.SERICULTURE_OFFICER,
+        profile_id=str(officer.id),
+    )
+    try:
+        await credential.insert()
+    except DuplicateKeyError as exc:
+        await officer.delete()
+        raise HTTPException(status.HTTP_409_CONFLICT, "That username is already taken.") from exc
+    return AdminOfficerOut(
+        id=str(officer.id),
+        name=officer.name,
+        username=credential.username,
+        taluk_cluster=officer.taluk_cluster,
+    )
 
 
 @router.get("/me")

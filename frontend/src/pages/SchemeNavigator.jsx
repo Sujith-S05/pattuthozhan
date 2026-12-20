@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
-import { BadgeCheck, CircleAlert, Leaf, ShieldCheck } from "lucide-react";
+import { BadgeCheck, CircleAlert, ExternalLink, Leaf, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 import { apiRequest } from "../lib/api";
 import { t } from "../lib/i18n";
 import { useApp } from "../App";
+
+const OFFICIAL_SCHEMES_URL = "https://tnsericulture.tn.gov.in/schemes";
+const OFFICER_LOOKUP_URL = "https://tnsericulture.tn.gov.in/myofficer";
 
 export default function SchemeNavigator() {
   const { language, farmer } = useApp();
@@ -54,6 +57,31 @@ export default function SchemeNavigator() {
       </div>
 
       {error && <div className="notice notice-error" role="alert">{error}</div>}
+      <section className="panel scheme-application-guide">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">{t(language, "APPLICATION HELP", "விண்ணப்ப உதவி")}</p>
+            <h2>{t(language, "How to apply", "எப்படி விண்ணப்பிப்பது")}</h2>
+          </div>
+          <ExternalLink size={18} />
+        </div>
+        <p className="panel-description">
+          {t(language, "PattuThozhan checks possible eligibility; it does not submit a government application. Review the current scheme details and confirm the application process with your local Sericulture Officer.", "பட்டுத்தோழன் சாத்தியமான தகுதியை மட்டும் சரிபார்க்கிறது; அரசு விண்ணப்பத்தை சமர்ப்பிக்காது. தற்போதைய திட்ட விவரங்களையும் விண்ணப்ப முறையையும் உள்ளூர் பட்டுவளர்ச்சி அலுவலரிடம் உறுதிப்படுத்தவும்.")}
+        </p>
+        <ol className="scheme-application-tips">
+          <li>{t(language, "Check the latest eligibility, application dates, and required documents on the official department page.", "அதிகாரப்பூர்வ துறையின் தளத்தில் தற்போதைய தகுதி, விண்ணப்ப தேதிகள் மற்றும் தேவையான ஆவணங்களைச் சரிபார்க்கவும்.")}</li>
+          <li>{t(language, "Before starting work or buying equipment, ask whether prior approval is required for that scheme.", "வேலையைத் தொடங்குவதற்கு அல்லது உபகரணங்கள் வாங்குவதற்கு முன் முன் அனுமதி தேவையா என்று கேளுங்கள்.")}</li>
+          <li>{t(language, "Take your farmer passbook and the documents listed by the department; keep copies of your application and receipts.", "விவசாயி கணக்கு மற்றும் துறை குறிப்பிடும் ஆவணங்களை எடுத்துச் செல்லுங்கள்; விண்ணப்பம் மற்றும் ரசீதுகளின் நகல்களை வைத்திருங்கள்.")}</li>
+        </ol>
+        <div className="scheme-application-links">
+          <a className="button button-secondary" href={OFFICIAL_SCHEMES_URL} target="_blank" rel="noopener noreferrer">
+            {t(language, "Official scheme details & documents", "அதிகாரப்பூர்வ திட்ட விவரங்கள் மற்றும் ஆவணங்கள்")} <ExternalLink size={14} />
+          </a>
+          <a className="button button-secondary" href={OFFICER_LOOKUP_URL} target="_blank" rel="noopener noreferrer">
+            {t(language, "Find your Sericulture Officer", "பட்டுவளர்ச்சி அலுவலரைக் கண்டறியவும்")} <ExternalLink size={14} />
+          </a>
+        </div>
+      </section>
       {!farmer ? (
         <section className="panel feature-empty">
           <div className="empty-icon"><Leaf size={22} /></div>
@@ -123,6 +151,14 @@ export default function SchemeNavigator() {
                       </div>
                     )}
                     {scheme.go_number && <p className="scheme-go">{t(language, "Government Order", "அரசாணை")}: {scheme.go_number}</p>}
+                    <div className="scheme-application-links">
+                      <a href={OFFICIAL_SCHEMES_URL} target="_blank" rel="noopener noreferrer">
+                        {t(language, "Official scheme details", "அதிகாரப்பூர்வ திட்ட விவரங்கள்")} <ExternalLink size={13} />
+                      </a>
+                      <a href={OFFICER_LOOKUP_URL} target="_blank" rel="noopener noreferrer">
+                        {t(language, "Apply through your local officer", "உள்ளூர் அலுவலர் மூலம் விண்ணப்பிக்கவும்")} <ExternalLink size={13} />
+                      </a>
+                    </div>
                     {!scheme.verified && <p className="scheme-unverified">{t(language, "Confirm current rules and G.O. details with your Sericulture Officer.", "தற்போதைய விதிகள் மற்றும் அரசாணை விவரங்களை பட்டுவளர்ச்சி அலுவலரிடம் உறுதிப்படுத்தவும்.")}</p>}
                   </article>
                 ))}

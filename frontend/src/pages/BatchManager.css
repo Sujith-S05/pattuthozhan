@@ -1,0 +1,140 @@
+.batch-forms-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.batch-form-panel,
+.batch-list-panel {
+  min-width: 0;
+  padding: 20px;
+}
+
+.batch-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.batch-status-card {
+  display: grid;
+  gap: 10px;
+  padding: 15px;
+  border: 1px solid #e6ece4;
+  border-radius: 12px;
+  background: #fcfdfb;
+}
+
+.batch-status-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.batch-status-header > strong {
+  color: #304b38;
+  font-size: 13px;
+}
+
+.batch-status-badge {
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: #edf2eb;
+  color: #536756;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .04em;
+}
+
+.batch-status-active {
+  background: #e8f4e8;
+  color: #347347;
+}
+
+.batch-status-spinning {
+  background: #fff3dc;
+  color: #8b6828;
+}
+
+.batch-status-harvested {
+  background: #e8eff8;
+  color: #45698f;
+}
+
+.batch-status-failed {
+  background: #fff0ed;
+  color: #a64e3c;
+}
+
+.batch-status-card > p {
+  margin: 0;
+  color: #405746;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.batch-progress {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #edf1ea;
+}
+
+.batch-progress > div {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #72a879, #d6aa54);
+}
+
+.batch-status-meta {
+  display: grid;
+  gap: 5px;
+  color: #77857a;
+  font-size: 11px;
+}
+
+.batch-status-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.batch-status-control {
+  margin: 0;
+}
+
+.batch-history-list {
+  display: grid;
+}
+
+.batch-history-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #edf0eb;
+  color: #65756a;
+  font-size: 11px;
+}
+
+.batch-history-row:last-child {
+  border-bottom: 0;
+}
+
+.batch-history-row strong {
+  color: #354d3b;
+}
+
+@media (max-width: 760px) {
+  .batch-forms-grid,
+  .batch-card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .batch-history-row {
+    grid-template-columns: 1fr auto;
+  }
+}

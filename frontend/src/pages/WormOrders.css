@@ -79,6 +79,25 @@
   gap: 10px;
 }
 
+.worm-date-groups {
+  display: grid;
+  gap: 18px;
+}
+
+.worm-date-group {
+  display: grid;
+  gap: 10px;
+}
+
+.worm-date-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #536858;
+  font-size: 13px;
+}
+
 .worm-supplier-card {
   display: grid;
   gap: 4px;

@@ -1,0 +1,161 @@
+.passbook-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+}
+
+.passbook-search .field {
+  margin: 0;
+}
+
+.passbook-directory-layout {
+  display: grid;
+  grid-template-columns: minmax(240px, .75fr) minmax(0, 1.25fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.passbook-directory-list {
+  display: grid;
+  gap: 8px;
+  max-height: 680px;
+  overflow: auto;
+}
+
+.passbook-directory-item {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #e8ede6;
+  border-radius: 11px;
+  background: #fff;
+  color: #536858;
+  text-align: left;
+  cursor: pointer;
+}
+
+.passbook-directory-item-active {
+  border-color: #9cbea2;
+  background: #f3f8f1;
+}
+
+.passbook-directory-item strong {
+  color: #2f4735;
+}
+
+.passbook-directory-item span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+}
+
+.passbook-directory-item small,
+.passbook-record span,
+.passbook-record small {
+  color: #7a887e;
+  font-size: 11px;
+}
+
+.passbook-detail {
+  display: grid;
+  gap: 20px;
+}
+
+.passbook-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 60px 20px;
+  color: #819087;
+  text-align: center;
+}
+
+.passbook-detail-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.passbook-detail-heading h2 {
+  margin: 3px 0 0;
+  color: #293d30;
+}
+
+.passbook-detail-heading > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #718078;
+  font-size: 12px;
+}
+
+.passbook-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.passbook-stats > div {
+  display: grid;
+  gap: 3px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #f4f7f2;
+}
+
+.passbook-stats strong {
+  color: #2f6541;
+  font-size: 18px;
+}
+
+.passbook-stats span {
+  color: #7a887e;
+  font-size: 11px;
+}
+
+.passbook-detail-section {
+  display: grid;
+  gap: 9px;
+}
+
+.passbook-detail-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: #405b47;
+  font-size: 14px;
+}
+
+.passbook-record {
+  display: grid;
+  gap: 5px;
+  padding: 12px;
+  border: 1px solid #edf0eb;
+  border-radius: 10px;
+}
+
+.passbook-record strong {
+  color: #354d3b;
+  font-size: 13px;
+}
+
+@media (max-width: 760px) {
+  .passbook-search,
+  .passbook-directory-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .passbook-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .passbook-directory-list {
+    max-height: 360px;
+  }
+}

@@ -1,5 +1,5 @@
 """Farmer DFL requests and supplier order inbox."""
-from datetime import date, timedelta
+from datetime import date
 
 from beanie import PydanticObjectId
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -23,7 +23,7 @@ from app.security import require_roles
 from app.utils.time import today_ist, utcnow
 
 router = APIRouter(prefix="/api/worms", tags=["Silkworm DFL orders"])
-MAX_ORDER_DAYS_AHEAD = 14
+ALLOWED_ORDER_DAYS = {5, 10, 15, 20, 25}
 
 
 def _order_out(order: WormOrder) -> WormOrderOut:
@@ -46,10 +46,10 @@ def _order_out(order: WormOrder) -> WormOrderOut:
 def _validate_requested_date(value: str) -> None:
     selected = date.fromisoformat(value)
     today = today_ist()
-    if selected < today or selected > today + timedelta(days=MAX_ORDER_DAYS_AHEAD):
+    if selected < today or selected.day not in ALLOWED_ORDER_DAYS:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_ENTITY,
-            f"Choose a delivery date from today through the next {MAX_ORDER_DAYS_AHEAD} days.",
+            "Choose a delivery date on the 5th, 10th, 15th, 20th, or 25th, today or later.",
         )
 
 
@@ -140,7 +140,7 @@ async def farmer_orders(
     session: AuthSession = Depends(require_roles(AccountRole.FARMER)),
 ) -> list[WormOrderOut]:
     farmer = await _farmer_for_session(session)
-    rows = await WormOrder.find({"farmer_id": str(farmer.id)}).sort("-created_at").limit(100).to_list()
+    rows = await WormOrder.find({"farmer_id": str(farmer.id)}).sort("-created_at").to_list()
     return [_order_out(order) for order in rows]
 
 
@@ -150,7 +150,7 @@ async def supplier_orders(
 ) -> list[WormOrderOut]:
     if session.profile_id is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Supplier session has no profile.")
-    rows = await WormOrder.find({"supplier_id": session.profile_id}).sort("-created_at").limit(100).to_list()
+    rows = await WormOrder.find({"supplier_id": session.profile_id}).sort("-created_at").to_list()
     return [_order_out(order) for order in rows]
 
 

@@ -120,7 +120,11 @@ export default function Dashboard() {
                   <p className="quiet-note">{t(language, "Indicative schedule — adapt to your rearing conditions and field officer’s advice.", "தோராயமான அட்டவணை — உங்கள் வளர்ப்பு நிலை மற்றும் கள அலுவலரின் ஆலோசனைக்கேற்ப மாற்றவும்.")}</p>
                 </>
               ) : (
-                <div className="empty-inline">{loading ? t(language, "Loading passbook…", "பண்ணை கணக்கு ஏற்றப்படுகிறது…") : t(language, "Add an active batch to follow its 28-day crop plan.", "28 நாள் பயிர் திட்டத்தைப் பார்க்க செயலில் உள்ள புழு தொகுதியைச் சேர்க்கவும்.")}</div>
+                <div className="empty-inline">
+                  {loading
+                    ? t(language, "Loading passbook…", "பண்ணை கணக்கு ஏற்றப்படுகிறது…")
+                    : <>{t(language, "No active batch yet. ", "செயலில் உள்ள தொகுதி இல்லை. ")}<Link to="/batches">{t(language, "Add or manage batches", "தொகுதிகளைச் சேர்க்க அல்லது நிர்வகிக்க")}</Link></>}
+                </div>
               )}
             </article>
 

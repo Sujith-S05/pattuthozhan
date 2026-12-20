@@ -14,6 +14,7 @@ class AccountRole(str, Enum):
     FARMER = "FARMER"
     BUYER = "BUYER"
     WORM_SUPPLIER = "WORM_SUPPLIER"
+    SERICULTURE_OFFICER = "SERICULTURE_OFFICER"
     ADMIN = "ADMIN"
 
 
