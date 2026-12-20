@@ -143,7 +143,7 @@ npm run build
 
 - Passwords are stored as salted PBKDF2 hashes; sessions expire after 12 hours.
 - The admin key is a backend secret. Do not put it in frontend configuration or
-  commit it to the repository.
+  commit it to the repository..
 - Shared farmer passbooks omit direct contact details and land survey numbers.
 - Seeded scheme records are illustrative until verified details are entered.
 - Market coordinates are approximate town centres; confirm routes and advice with
