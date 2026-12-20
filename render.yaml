@@ -20,14 +20,10 @@ services:
         value: pattuthozhan
       - key: ADMIN_API_KEY
         sync: false
-      - key: MSG91_AUTH_KEY
-        sync: false
-      - key: MSG91_TEMPLATE_ID
-        sync: false
       - key: ORS_API_KEY
         sync: false
       - key: TN_SERI_PRICE_URL
-        sync: false
+        value: https://tnsericulture.tn.gov.in/cocoonmarket
       - key: ROBOFLOW_API_KEY
         sync: false
       - key: ROBOFLOW_MODEL_ID

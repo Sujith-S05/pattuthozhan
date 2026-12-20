@@ -2,7 +2,7 @@
 
 Bilingual (Tamil + English) web app for Tamil Nadu's bivoltine sericulture ecosystem.
 
-Build status: **Phases 1-4 complete**, with invite-only farmer/buyer accounts, private admin access, and sale histories added.
+Build status: **Phases 1-4 complete**, with username/password accounts, private admin access, and sale histories added.
 
 | Phase | Scope |
 |-------|-------|
@@ -106,17 +106,16 @@ environment variables or untracked `.env` files; never commit them.
 * **GitHub Pages:** enable Pages with **GitHub Actions** as the source, then add the repository
   Actions variable `VITE_API_BASE_URL` with the deployed Render API URL (for example,
   `https://pattuthozhan-api.onrender.com`). The deploy workflow fails early when it is missing.
-* **Scheduled jobs:** add the `MONGODB_URI` Actions secret and `TN_SERI_PRICE_URL` Actions
-  variable to an accessible daily bulletin. `MONGODB_DB_NAME` is optional. Price ingestion fails
-  clearly when no public bulletin URL is configured; use the protected admin upload when the
-  government portal is not anonymously accessible. Weather runs every six hours; price ingestion
+* **Scheduled jobs:** add the `MONGODB_URI` Actions secret; `MONGODB_DB_NAME` is optional. The
+  official Tamil Nadu cocoon-market bulletin URL is configured by default and can be overridden
+  with the `TN_SERI_PRICE_URL` Actions variable. Weather runs every six hours; price ingestion
   runs at 12:30 UTC (6:00 PM IST). Both can also be started manually from the Actions tab.
 
 ### End-to-end verification checklist
 
 1. Start MongoDB, seed reference data and demo prices, then run FastAPI and Vite locally.
-2. Sign in as Admin, invite a farmer and a buyer, then sign in to each using OTP. In development
-   mode, use the OTP returned by the local API. Verify Tamil/English and complete the farmer profile.
+2. Create farmer, cocoon-buyer, and worm-supplier accounts with unique usernames and passwords.
+   Verify each account opens the correct workspace.
 3. Check the Crop Guard schedule and Tamil speech control; verify that market routes show ranked
    results and stale-price indicators.
 4. Create a transport share, confirm it appears in the board, and join it from another farmer account.
@@ -130,23 +129,22 @@ environment variables or untracked `.env` files; never commit them.
 8. Check `GET /api/health`, `GET /api/health?deep=true`, then configure Render and Pages and verify
    the deployed API URL, CORS origin, Pages routes, and both manually dispatched scheduled jobs.
 
-## Account access and sale history
+## Account access, DFL orders, and sale history
 
-Farmer and buyer accounts are invite-only. Admins sign in with the backend `ADMIN_API_KEY`, then
-create phone invitations in **Admin console**. Farmers and buyers request a five-minute SMS OTP
-for their invited phone number and complete their own profile after verification. Admin invitations
-expire after seven days. Existing farmer profiles must also be invited before their owner can sign in.
+Farmers, cocoon buyers, and worm suppliers create accounts with a globally unique username and a
+password of at least 6 characters. Passwords are stored as salted PBKDF2 hashes. Admins continue
+to sign in with the backend `ADMIN_API_KEY`. Sessions expire after 12 hours and are revoked on
+sign-out.
 
-For real OTP delivery, set `MSG91_AUTH_KEY` and `MSG91_TEMPLATE_ID` on the backend; the template
-must support the six-digit OTP message. Never place MSG91 credentials in frontend variables.
-Local testing can use `DEV_OTP_MODE=true` with `APP_ENV=development`; the API returns a visible
-development-only OTP. Do not enable development OTP mode in production. Sessions expire after
-12 hours and are revoked on sign-out.
+Farmers can request silkworm disease-free layings (DFLs) from suppliers in their taluk cluster.
+Requested delivery dates are limited to today through 14 days ahead. Suppliers see only orders
+assigned to them, including the farmer username, village, quantity, and requested date, and can
+accept, decline, or complete each order.
 
-Farmers can record their own sale transactions. Entering the phone number of an invited buyer links
-the sale to that buyer account; buyers can view only their linked purchases, while admins can review
-all sales. Sale fields include auction date, market, cocoon variety, weight, and rate. Market and
-price browsing remains available to both farmer and buyer roles.
+Farmers can record their own sale transactions. Entering the phone number of a buyer links the sale
+to that buyer account; buyers can view only their linked purchases, while admins can review all
+sales. Sale fields include auction date, market, cocoon variety, weight, and rate. Market and price
+browsing remains available to both farmer and buyer roles.
 
 ## Notes
 

@@ -1,14 +1,17 @@
 """Admin ingestion and staleness-aware cocoon-market price reads."""
-from datetime import date
+from datetime import date, timedelta
+import httpx
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from pydantic import BaseModel, Field
 from pdfplumber.utils.exceptions import PdfminerException
 
+from app.config import get_settings
 from app.models import CocoonMarket, CocoonMarketPrice
 from app.models.common import IsoDate, SilkwormVariety, SourceTier
 from app.security import require_admin_key
 from app.services.price_pipeline import enrich_and_upsert, parse_price_pdf, rolling_average, validate_price_rows
 from app.utils.time import today_ist
+from jobs.ingest_prices import fetch_daily_rows
 
 router = APIRouter(tags=["Cocoon market prices"])
 MAX_PRICE_UPLOAD_BYTES = 10 * 1024 * 1024
@@ -83,6 +86,27 @@ async def latest_prices(
     if market_code and not results:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No valid auction price is available for this market.")
     return {"variety": variety.value, "count": len(results), "prices": results}
+
+
+@router.post("/api/admin/prices/fetch")
+async def fetch_official_prices(
+    _: None = Depends(require_admin_key),
+) -> dict[str, int | str]:
+    source_url = get_settings().tn_seri_price_url.strip()
+    if not source_url:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "The official price bulletin URL is not configured.")
+    try:
+        rows = await fetch_daily_rows(today_ist() - timedelta(days=1), source_url, None)
+    except (ValueError, httpx.HTTPError, OSError, PdfminerException) as exc:
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, f"Could not fetch the official price bulletin: {exc}") from exc
+    if not rows:
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, "The official bulletin contains no parseable market price rows.")
+    upserted = await enrich_and_upsert(rows)
+    return {
+        "accepted": len(rows),
+        "upserted": upserted,
+        "auction_date": rows[0]["auction_date"],
+    }
 
 
 @router.post("/api/admin/prices/manual", status_code=status.HTTP_200_OK)

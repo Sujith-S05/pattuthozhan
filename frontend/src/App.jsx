@@ -8,6 +8,7 @@ import {
   Leaf,
   LogOut,
   MapPinned,
+  ShoppingBasket,
   Sprout,
   Truck,
   Upload,
@@ -26,6 +27,7 @@ import LoginPage from "./pages/LoginPage";
 import BuyerDashboard from "./pages/BuyerDashboard";
 import SalesHistory from "./pages/SalesHistory";
 import AdminConsole from "./pages/AdminConsole";
+import WormOrders from "./pages/WormOrders";
 
 const AppContext = createContext(null);
 
@@ -52,6 +54,7 @@ function HomePage() {
   const { role } = useApp();
   if (role === "ADMIN") return <Navigate to="/admin/accounts" replace />;
   if (role === "BUYER") return <BuyerDashboard />;
+  if (role === "WORM_SUPPLIER") return <WormOrders />;
   return <Dashboard />;
 }
 
@@ -128,6 +131,10 @@ function AppLayout() {
         { to: "/admin/accounts", label: t(language, "Admin console", "நிர்வாகம்"), icon: CircleHelp },
         { to: "/admin", label: t(language, "Rate desk", "விலை பதிவு"), icon: Upload },
       ]
+    : role === "WORM_SUPPLIER"
+      ? [
+          { to: "/worms", label: t(language, "DFL orders", "DFL orders"), icon: ShoppingBasket, end: true },
+        ]
     : role === "BUYER"
       ? [
           { to: "/", label: t(language, "Overview", "முகப்பு"), icon: Sprout, end: true },
@@ -147,11 +154,15 @@ function AppLayout() {
 
   const roleLabel = role === "ADMIN"
     ? t(language, "Administrator", "நிர்வாகி")
+    : role === "WORM_SUPPLIER"
+      ? "Worm supplier"
     : role === "BUYER"
       ? t(language, "Cocoon buyer", "கூடு கொள்முதலாளர்")
       : t(language, "Farmer", "விவசாயி");
   const accountLocation = role === "FARMER"
     ? `${profile?.village || ""} · ${profile?.taluk_cluster || ""}`
+    : role === "WORM_SUPPLIER"
+      ? `${profile?.village || ""} · ${profile?.taluk_cluster || ""}`
     : role === "BUYER"
       ? profile?.village || t(language, "Buyer account", "கொள்முதல் கணக்கு")
       : t(language, "Private admin account", "தனிப்பட்ட நிர்வாகக் கணக்கு");
@@ -172,7 +183,7 @@ function AppLayout() {
             </div>
             <div className="sidebar-label">{t(language, "YOUR WORKSPACE", "உங்கள் பணித்தளம்")}</div>
             <nav className="sidebar-nav" aria-label={t(language, "Main navigation", "முதன்மை வழிசெலுத்தல்")}>
-              {navItems.map(({ to, label, icon: Icon, end }) => (
+              {[...navItems, ...(role === "FARMER" ? [{ to: "/worms", label: t(language, "Order silkworm DFLs", "Order DFLs"), icon: ShoppingBasket }] : [])].map(({ to, label, icon: Icon, end }) => (
                 <NavLink key={to} to={to} end={end} className={({ isActive }) => `nav-link ${isActive ? "nav-link-active" : ""}`}>
                   <Icon size={18} />
                   <span>{label}</span>
@@ -228,13 +239,14 @@ function AppLayout() {
                 <Route path="/schemes" element={<RoleGate roles={["FARMER"]}><SchemeNavigator /></RoleGate>} />
                 <Route path="/grader" element={<RoleGate roles={["FARMER", "BUYER"]}><CocoonGrader /></RoleGate>} />
                 <Route path="/sales" element={<RoleGate roles={["FARMER", "BUYER"]}><SalesHistory /></RoleGate>} />
+                <Route path="/worms" element={<RoleGate roles={["FARMER", "WORM_SUPPLIER"]}><WormOrders /></RoleGate>} />
                 <Route path="/admin" element={<RoleGate roles={["ADMIN"]}><AdminRates /></RoleGate>} />
                 <Route path="/admin/accounts" element={<RoleGate roles={["ADMIN"]}><AdminConsole /></RoleGate>} />
                 <Route path="*" element={<HomePage />} />
               </Routes>
             </main>
             <nav className="mobile-nav" aria-label={t(language, "Main navigation", "முதன்மை வழிசெலுத்தல்")}>
-              {navItems.map(({ to, label, icon: Icon, end }) => (
+              {[...navItems, ...(role === "FARMER" ? [{ to: "/worms", label: t(language, "Order silkworm DFLs", "Order DFLs"), icon: ShoppingBasket }] : [])].map(({ to, label, icon: Icon, end }) => (
                 <NavLink key={to} to={to} end={end} className={({ isActive }) => `mobile-nav-link ${isActive ? "mobile-nav-active" : ""}`}>
                   <Icon size={19} />
                   <span>{label}</span>

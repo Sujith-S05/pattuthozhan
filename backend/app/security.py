@@ -1,6 +1,7 @@
 """Opaque bearer-session authentication and role dependencies."""
 import hashlib
 import hmac
+import secrets
 from collections.abc import Callable
 
 from fastapi import Depends, Header, HTTPException, Request, status
@@ -8,6 +9,34 @@ from fastapi import Depends, Header, HTTPException, Request, status
 from app.config import get_settings
 from app.models.auth import AccountRole, AuthSession
 from app.utils.time import utcnow
+
+PASSWORD_HASH_ITERATIONS = 310_000
+
+
+def hash_password(password: str) -> str:
+    salt = secrets.token_bytes(16)
+    digest = hashlib.pbkdf2_hmac(
+        "sha256", password.encode("utf-8"), salt, PASSWORD_HASH_ITERATIONS
+    )
+    return f"pbkdf2_sha256${PASSWORD_HASH_ITERATIONS}${salt.hex()}${digest.hex()}"
+
+
+def verify_password(password: str, encoded_hash: str) -> bool:
+    try:
+        algorithm, iteration_text, salt_hex, digest_hex = encoded_hash.split("$")
+        if algorithm != "pbkdf2_sha256":
+            return False
+        iterations = int(iteration_text)
+        if iterations < 100_000 or iterations > 1_000_000:
+            return False
+        salt = bytes.fromhex(salt_hex)
+        expected = bytes.fromhex(digest_hex)
+    except (ValueError, TypeError):
+        return False
+    supplied = hashlib.pbkdf2_hmac(
+        "sha256", password.encode("utf-8"), salt, iterations
+    )
+    return hmac.compare_digest(expected, supplied)
 
 
 def hash_token(token: str) -> str:

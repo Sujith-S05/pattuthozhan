@@ -1,10 +1,11 @@
 import unittest
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from app.models.common import AlertType
 from app.services.market_routing import haversine_km, origin_grid, round_trip_cost
 from app.services.price_pipeline import parse_price_html, validate_price_rows
 from app.services.weather_rules import evaluate_weather_alerts
+from jobs.ingest_prices import _published_auction_date
 
 
 class PricePipelineTests(unittest.TestCase):
@@ -37,6 +38,26 @@ class PricePipelineTests(unittest.TestCase):
                     }
                 ]
             )
+
+    def test_grouped_official_market_table_parses_each_variety(self):
+        html = """
+        <table>
+          <tr><th>S No</th><th>Market Name</th><th>Hybrid Bivoltine</th><th>Cross Breed</th></tr>
+          <tr><th>Min</th><th>Max</th><th>Avg</th><th>Min</th><th>Max</th><th>Avg</th></tr>
+          <tr><td>1</td><td>Dharmapuri</td><td>580</td><td>700</td><td>640</td><td>-</td><td>-</td><td>-</td></tr>
+          <tr><td>2</td><td>Coimbatore</td><td>600</td><td>800</td><td>720</td><td>620</td><td>890</td><td>745</td></tr>
+        </table>
+        """
+        rows = parse_price_html(html, "2026-12-19")
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(rows[0]["market_code"], "TN_DHARMAPURI")
+        self.assertEqual(rows[0]["avg_rate_inr"], 640)
+        self.assertEqual(rows[2]["variety"].value, "CROSS_BREED")
+        self.assertEqual(rows[2]["avg_rate_inr"], 745)
+
+    def test_official_bulletin_date_overrides_scheduled_fallback(self):
+        published = _published_auction_date("<h2>Date : 18-12-2026</h2>", date(2026, 12, 19))
+        self.assertEqual(published, date(2026, 12, 18))
 
 
 class MarketRoutingTests(unittest.TestCase):

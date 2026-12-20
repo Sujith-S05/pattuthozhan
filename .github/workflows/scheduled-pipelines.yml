@@ -52,7 +52,7 @@ jobs:
     env:
       MONGODB_URI: ${{ secrets.MONGODB_URI }}
       MONGODB_DB_NAME: ${{ vars.MONGODB_DB_NAME }}
-      TN_SERI_PRICE_URL: ${{ vars.TN_SERI_PRICE_URL }}
+      TN_SERI_PRICE_URL: ${{ vars.TN_SERI_PRICE_URL || 'https://tnsericulture.tn.gov.in/cocoonmarket' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4

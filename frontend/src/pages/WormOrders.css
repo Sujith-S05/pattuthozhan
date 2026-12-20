@@ -1,0 +1,194 @@
+.worm-page {
+  display: grid;
+  gap: 20px;
+}
+
+.worm-page-header,
+.worm-panel-heading,
+.worm-order-topline,
+.worm-order-details,
+.worm-order-actions {
+  display: flex;
+  align-items: center;
+}
+
+.worm-page-header {
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.worm-page-header h1 {
+  margin: 4px 0 7px;
+  color: #23392b;
+  font-size: clamp(24px, 3vw, 34px);
+}
+
+.worm-page-header p:not(.eyebrow) {
+  margin: 0;
+  color: #718078;
+}
+
+.worm-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(250px, .8fr);
+  gap: 16px;
+}
+
+.worm-panel {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #e3e9e1;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 26px rgba(37, 61, 43, .04);
+}
+
+.worm-panel-heading {
+  gap: 12px;
+  margin-bottom: 18px;
+  color: #39704b;
+}
+
+.worm-panel-heading h2 {
+  margin: 0 0 4px;
+  color: #293d30;
+  font-size: 17px;
+}
+
+.worm-panel-heading p {
+  margin: 0;
+  color: #829087;
+  font-size: 13px;
+}
+
+.worm-suggestion-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 15px;
+  border: 1px solid #dfeadd;
+  border-radius: 12px;
+  background: #f3f8f1;
+  color: #526858;
+  font-size: 13px;
+}
+
+.worm-supplier-list,
+.worm-order-list {
+  display: grid;
+  gap: 10px;
+}
+
+.worm-supplier-card {
+  display: grid;
+  gap: 4px;
+  padding: 13px;
+  border: 1px solid #edf0eb;
+  border-radius: 11px;
+}
+
+.worm-supplier-card strong {
+  color: #314b38;
+  font-size: 14px;
+}
+
+.worm-supplier-card span,
+.worm-supplier-card small,
+.worm-order-subtitle {
+  color: #79867d;
+  font-size: 12px;
+}
+
+.worm-order-card {
+  padding: 15px;
+  border: 1px solid #e8ede6;
+  border-radius: 12px;
+  background: #fcfdfb;
+}
+
+.worm-order-topline {
+  justify-content: space-between;
+  gap: 12px;
+  color: #2f4735;
+}
+
+.worm-status {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #edf2eb;
+  color: #536756;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .04em;
+}
+
+.worm-status-accepted,
+.worm-status-completed {
+  background: #e7f4e8;
+  color: #347347;
+}
+
+.worm-status-rejected {
+  background: #fff0ed;
+  color: #a64e3c;
+}
+
+.worm-order-details {
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  margin-top: 12px;
+  color: #65756a;
+  font-size: 12px;
+}
+
+.worm-order-details span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.worm-order-subtitle {
+  margin: 10px 0 0;
+}
+
+.worm-order-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.worm-order-actions .button {
+  min-height: 34px;
+  padding: 7px 12px;
+  font-size: 12px;
+}
+
+.worm-credentials-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 12px;
+}
+
+.worm-credentials-form .button {
+  min-height: 42px;
+  margin-bottom: 1px;
+}
+
+@media (max-width: 760px) {
+  .worm-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .worm-page-header {
+    align-items: flex-start;
+  }
+
+  .worm-page-header > .button {
+    flex-shrink: 0;
+  }
+
+  .worm-credentials-form {
+    grid-template-columns: 1fr;
+  }
+}

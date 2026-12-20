@@ -40,10 +40,20 @@ def _pdf_links(html: str, page_url: str, auction_date: date) -> list[str]:
     return links
 
 
+def _published_auction_date(html: str, fallback: date) -> date:
+    from bs4 import BeautifulSoup
+
+    text = BeautifulSoup(html, "html.parser").get_text(" ", strip=True)
+    match = re.search(r"\bDate\s*:\s*(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})\b", text, re.IGNORECASE)
+    if match is None:
+        return fallback
+    day, month, year = (int(value) for value in match.groups())
+    return date(year, month, day)
+
+
 async def fetch_daily_rows(auction_date: date, source_url: str, pdf_path: Path | None) -> list[dict]:
-    date_text = auction_date.isoformat()
     if pdf_path:
-        rows = parse_price_pdf(pdf_path.read_bytes(), date_text)
+        rows = parse_price_pdf(pdf_path.read_bytes(), auction_date.isoformat())
         return rows
     if not source_url:
         raise ValueError(
@@ -59,7 +69,9 @@ async def fetch_daily_rows(auction_date: date, source_url: str, pdf_path: Path |
             or str(response.url).lower().endswith(".pdf")
             or response.content.startswith(b"%PDF-")
         ):
-            return parse_price_pdf(html, date_text)
+            return parse_price_pdf(html, auction_date.isoformat())
+        bulletin_date = _published_auction_date(response.text, auction_date)
+        date_text = bulletin_date.isoformat()
         try:
             rows = parse_price_html(html, date_text)
             for row in rows:
@@ -67,7 +79,7 @@ async def fetch_daily_rows(auction_date: date, source_url: str, pdf_path: Path |
                 row["source_confidence"] = 0.85
             return rows
         except ValueError as html_error:
-            links = _pdf_links(response.text, str(response.url), auction_date)
+            links = _pdf_links(response.text, str(response.url), bulletin_date)
             for link in links:
                 pdf_response = await client.get(link)
                 pdf_response.raise_for_status()
@@ -76,17 +88,17 @@ async def fetch_daily_rows(auction_date: date, source_url: str, pdf_path: Path |
                 except ValueError:
                     logger.warning("Could not parse matched daily price PDF at %s", link)
             raise ValueError(
-                f"No parseable { _bulletin_name(auction_date) } daily bulletin was found at {source_url}; "
+                f"No parseable { _bulletin_name(bulletin_date) } daily bulletin was found at {source_url}; "
                 f"HTML parser reported: {html_error}"
             ) from html_error
 
 
-async def run(auction_date: date, source_url: str, pdf_path: Path | None) -> dict[str, int]:
+async def run(auction_date: date, source_url: str, pdf_path: Path | None) -> dict[str, int | str]:
     rows = await fetch_daily_rows(auction_date, source_url, pdf_path)
     await init_db()
     try:
         changed = await enrich_and_upsert(rows)
-        return {"parsed": len(rows), "upserted": changed}
+        return {"auction_date": rows[0]["auction_date"], "parsed": len(rows), "upserted": changed}
     finally:
         await close_db()
 
@@ -106,7 +118,10 @@ def main() -> None:
         result = asyncio.run(run(auction_date, args.source_url, args.pdf))
     except (ValueError, httpx.HTTPError, OSError, PdfminerException) as exc:
         parser.exit(1, f"Price ingestion failed: {exc}\n")
-    print(f"Price ingestion complete for {auction_date.isoformat()}: {result['parsed']} rows, {result['upserted']} upserted.")
+    print(
+        f"Price ingestion complete for {result['auction_date']}: "
+        f"{result['parsed']} rows, {result['upserted']} upserted."
+    )
 
 
 if __name__ == "__main__":

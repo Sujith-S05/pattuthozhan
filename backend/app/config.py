@@ -2,7 +2,7 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -30,15 +30,18 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     admin_api_key: str = ""
-    msg91_auth_key: str = ""
-    msg91_template_id: str = ""
-    msg91_api_base_url: str = "https://control.msg91.com/api/v5/otp"
-    dev_otp_mode: bool = False
     ors_api_key: str = ""
     roboflow_api_key: str = ""
     roboflow_model_id: str = ""
-    tn_seri_price_url: str = ""
+    tn_seri_price_url: str = "https://tnsericulture.tn.gov.in/cocoonmarket"
     weather_cache_ttl_hours: int = Field(default=12, ge=1, le=72)
+
+    @field_validator("tn_seri_price_url", mode="before")
+    @classmethod
+    def default_price_bulletin_url(cls, value: str | None) -> str:
+        if value is None or not str(value).strip():
+            return "https://tnsericulture.tn.gov.in/cocoonmarket"
+        return str(value).strip()
 
     @property
     def cors_origins_list(self) -> list[str]:

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, FileUp, KeyRound, SlidersHorizontal, UploadCloud } from "lucide-react";
+import { Check, FileUp, KeyRound, RefreshCw, SlidersHorizontal, UploadCloud } from "lucide-react";
 import { apiRequest, localDateString } from "../lib/api";
 import { t } from "../lib/i18n";
 import { useApp } from "../App";
@@ -96,6 +96,25 @@ export default function AdminRates() {
     }
   }
 
+  async function fetchOfficialPrices(event) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const result = await apiRequest("/api/admin/prices/fetch", { method: "POST" });
+      setNotice(t(
+        language,
+        `${result.accepted} official price rows fetched for ${result.auction_date}; ${result.upserted} records updated.`,
+        `${result.auction_date} தேதிக்கான ${result.accepted} அதிகாரப்பூர்வ விலை வரிகள் பெறப்பட்டன; ${result.upserted} பதிவுகள் புதுப்பிக்கப்பட்டன.`,
+      ));
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <div className="page-stack">
       <div className="page-title-row">
@@ -118,6 +137,9 @@ export default function AdminRates() {
             </button>
             <button type="button" role="tab" aria-selected={mode === "pdf"} className={mode === "pdf" ? "admin-tab admin-tab-active" : "admin-tab"} onClick={() => setMode("pdf")}>
               <FileUp size={16} /> {t(language, "Daily PDF", "தினசரி PDF")}
+            </button>
+            <button type="button" role="tab" aria-selected={mode === "fetch"} className={mode === "fetch" ? "admin-tab admin-tab-active" : "admin-tab"} onClick={() => setMode("fetch")}>
+              <RefreshCw size={16} /> {t(language, "Fetch official rates", "அதிகாரப்பூர்வ விலைகளைப் பெறு")}
             </button>
           </div>
 
@@ -150,7 +172,7 @@ export default function AdminRates() {
                 {busy ? t(language, "Saving…", "சேமிக்கிறது…") : t(language, "Submit verified rate", "சரிபார்த்த விலையைச் சமர்ப்பி")} <Check size={16} />
               </button>
             </form>
-          ) : (
+          ) : mode === "pdf" ? (
             <form className="stacked-form" onSubmit={submitPdf}>
               <label className="field"><span>{t(language, "Auction date shown in bulletin", "அறிக்கையில் உள்ள ஏல நாள்")}</span><input type="date" name="auction_date" value={rate.auction_date} onChange={changeRate} required /></label>
               <label className="pdf-dropzone">
@@ -162,6 +184,25 @@ export default function AdminRates() {
               <div className="notice notice-neutral"><FileUp size={17} />{t(language, "Rows are checked for valid rates and rolling anomalies before saving.", "சேமிப்பதற்கு முன் விலை வரம்பும் வழக்கத்திற்கு மாறான மாற்றங்களும் சரிபார்க்கப்படும்.")}</div>
               <button type="submit" className="button button-primary button-wide" disabled={busy || !pdf}>
                 {busy ? t(language, "Reading bulletin…", "அறிக்கையைப் படிக்கிறது…") : t(language, "Upload and parse PDF", "PDF-ஐப் பதிவேற்றி படி")} <FileUp size={16} />
+              </button>
+            </form>
+          ) : (
+            <form className="stacked-form" onSubmit={fetchOfficialPrices}>
+              <div className="notice notice-neutral">
+                <RefreshCw size={17} />
+                {t(
+                  language,
+                  "Fetches and parses the latest published Tamil Nadu cocoon-market bulletin, then updates the price board.",
+                  "தமிழ்நாடு பட்டுக்கூடு சந்தையின் சமீபத்திய வெளியிடப்பட்ட விலை அறிக்கையைப் பெற்று, விலைப் பலகையைப் புதுப்பிக்கும்.",
+                )}
+              </div>
+              <p className="quiet-note">
+                {t(language, "The auction date is read from the bulletin itself. Only published market data is imported.", "ஏலத் தேதி அறிக்கையிலிருந்து எடுக்கப்படும்; வெளியிடப்பட்ட சந்தைத் தரவு மட்டுமே பதிவேற்றப்படும்.")}
+              </p>
+              <button type="submit" className="button button-primary button-wide" disabled={busy}>
+                {busy
+                  ? t(language, "Fetching bulletin...", "விலை அறிக்கையைப் பெறுகிறது...")
+                  : t(language, "Fetch latest market prices", "சமீபத்திய சந்தை விலைகளைப் பெறு")} <RefreshCw size={16} />
               </button>
             </form>
           )}

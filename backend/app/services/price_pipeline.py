@@ -108,6 +108,10 @@ def _parse_table_rows(rows: list[list[Any]], auction_date: str) -> list[dict[str
         return _parse_text_lines([" | ".join(row) for row in cleaned], auction_date)
     headers = [_key(cell) for cell in cleaned[header_row]]
     market_col = _header_index(headers, ("MARKET", "CENTRE", "CENTER", "LOCATION"))
+    if market_col is not None:
+        grouped_rows = _parse_grouped_variety_rows(cleaned, header_row, market_col, auction_date, lookup)
+        if grouped_rows is not None:
+            return grouped_rows
     variety_col = _header_index(headers, ("VARIETY", "COCOON TYPE", "TYPE"))
     min_col = _header_index(headers, ("MIN", "LOWEST"))
     max_col = _header_index(headers, ("MAX", "HIGHEST"))
@@ -139,6 +143,53 @@ def _parse_table_rows(rows: list[list[Any]], auction_date: str) -> list[dict[str
         qty = _cell_number(row, qty_col) if qty_col is not None else 0.0
         defective = _cell_number(row, defective_col) if defective_col is not None else 0.0
         parsed.append(_raw_row(active_market, auction_date, variety, min_rate, max_rate, avg, qty, defective))
+    return parsed
+
+
+def _parse_grouped_variety_rows(
+    rows: list[list[str]],
+    header_row: int,
+    market_col: int,
+    auction_date: str,
+    lookup: dict[str, str],
+) -> list[dict[str, Any]] | None:
+    if header_row + 1 >= len(rows):
+        return None
+    varieties: list[SilkwormVariety] = []
+    for label in rows[header_row][market_col + 1 :]:
+        variety = _variety(label)
+        if variety is None:
+            return None
+        varieties.append(variety)
+    subheaders = [_key(label) for label in rows[header_row + 1]]
+    expected_subheaders = ["MIN", "MAX", "AVG"] * len(varieties)
+    if not varieties or subheaders != expected_subheaders:
+        return None
+
+    parsed: list[dict[str, Any]] = []
+    active_market: str | None = None
+    for row in rows[header_row + 2 :]:
+        if market_col >= len(row):
+            continue
+        active_market = _market_code(row[market_col], lookup) or active_market
+        if active_market is None:
+            continue
+        for group_index, variety in enumerate(varieties):
+            first_column = market_col + 1 + group_index * 3
+            values = [_cell_number(row, first_column + offset) for offset in range(3)]
+            if values[2] is None:
+                continue
+            average = values[2]
+            parsed.append(
+                _raw_row(
+                    active_market,
+                    auction_date,
+                    variety,
+                    values[0] if values[0] is not None else average,
+                    values[1] if values[1] is not None else average,
+                    average,
+                )
+            )
     return parsed
 
 

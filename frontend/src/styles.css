@@ -168,16 +168,10 @@ a { color: inherit; text-decoration: none; }
 .login-footer .api-status { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
 .logout-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 13px; border: 1px solid #e3ebe1; border-radius: 11px; background: #fff; color: #4b6657; font-size: 11px; font-weight: 700; cursor: pointer; }
 .text-button { justify-self: center; border: 0; background: transparent; color: #397957; font-size: 11px; font-weight: 700; cursor: pointer; }
-.invite-panel, .sale-history-panel, .sale-entry-panel { padding: 22px; }
-.invite-form { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(150px, .8fr) auto; align-items: end; gap: 14px; }
-.invite-form .button { min-height: 44px; }
-.invitation-list, .sale-history-list { display: grid; margin-top: 17px; }
-.invitation-row { display: grid; grid-template-columns: minmax(120px, 1fr) 100px auto 110px; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #edf1e9; color: #526459; font-size: 12px; }
-.invitation-row strong { color: #294d3a; }
-.invitation-row small { color: #87948b; text-align: right; }
+.sale-history-panel, .sale-entry-panel { padding: 22px; }
+.sale-history-list { display: grid; margin-top: 17px; }
 .status-pill { justify-self: start; border-radius: 999px; padding: 5px 9px; background: #f6f0df; color: #886b32; font-size: 10px; font-weight: 700; }
 .status-pill-done { background: #e7f4eb; color: #287451; }
-.invite-panel > .quiet-note { margin: 13px 0 0; }
 .sale-entry-form { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
 .sale-entry-submit { width: fit-content; min-width: 180px; }
 .sale-history-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid #edf1e9; }
@@ -189,8 +183,6 @@ a { color: inherit; text-decoration: none; }
   .scheme-grid, .grader-layout { grid-template-columns: 1fr; }
   .eligibility-profile { align-items: stretch; flex-direction: column; }
   .acreage-form { min-width: 0; }
-  .invite-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .invite-form .button { grid-column: 1 / -1; }
 }
 @media (max-width: 600px) {
   .acreage-form { align-items: stretch; flex-direction: column; }
@@ -199,8 +191,6 @@ a { color: inherit; text-decoration: none; }
   .mobile-nav-link { min-width: 56px; }
   .login-card { padding: 22px 18px; }
   .login-footer { align-items: flex-start; flex-direction: column; }
-  .invitation-row { grid-template-columns: 1fr auto; gap: 6px 12px; }
-  .invitation-row small { text-align: left; }
   .sale-entry-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sale-entry-submit { grid-column: 1 / -1; width: 100%; }
 }

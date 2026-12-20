@@ -1,38 +1,37 @@
-"""Invite-only phone OTP login for farmers and cocoon buyers."""
+"""Username/password accounts and revocable bearer-session authentication."""
 from datetime import timedelta
-import hashlib
 import hmac
 import secrets
 
 from beanie import PydanticObjectId
 from fastapi import APIRouter, Depends, HTTPException, Response, status
+from pymongo.errors import DuplicateKeyError
 
 from app.config import get_settings
-from app.models import AccountInvitation, AccountRole, AuthSession, CocoonBuyer, CocoonMarket, CocoonSale, Farmer, OtpAttempt
+from app.models import (
+    AccountRole,
+    AuthSession,
+    CocoonBuyer,
+    CocoonMarket,
+    CocoonSale,
+    Farmer,
+    UsernameCredential,
+    WormSupplier,
+)
+from app.models.common import normalise_phone
 from app.schemas.auth import (
     AdminLoginIn,
     AuthenticatedProfile,
     BuyerOut,
-    InvitationCreate,
-    InvitationOut,
-    OtpRequestIn,
-    OtpRequestOut,
-    OtpVerifyIn,
+    CredentialSetupIn,
+    PasswordLoginIn,
+    UsernameRegisterIn,
 )
 from app.schemas.farmer import FarmerOut
-from app.security import get_current_session, hash_token, require_admin_key
-from app.services.sms_otp import send_otp, verify_otp
-from app.models.common import normalise_phone
+from app.security import get_current_session, hash_password, hash_token, verify_password
 from app.utils.time import utcnow
 
-OTP_TTL_MINUTES = 5
-OTP_MAX_ATTEMPTS = 5
-OTP_COOLDOWN_SECONDS = 60
-OTP_HOURLY_LIMIT = 5
-INVITATION_TTL_DAYS = 7
-
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
-admin_router = APIRouter(prefix="/api/admin", tags=["Admin accounts"])
 
 
 def _normalise(value: str) -> str:
@@ -42,25 +41,26 @@ def _normalise(value: str) -> str:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, f"Invalid phone number: {exc}") from exc
 
 
-def _validate_role(role: AccountRole) -> None:
-    if role not in (AccountRole.FARMER, AccountRole.BUYER):
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Phone OTP is only available to farmers and buyers.")
-
-
-async def _invitation(phone: str, role: AccountRole) -> AccountInvitation:
-    invite = await AccountInvitation.find_one({"phone": phone, "role": role.value})
-    if invite is None or (invite.accepted_at is None and invite.expires_at <= utcnow()):
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "There is no active invitation for this phone number and role.")
-    return invite
-
-
-async def _profile_for(phone: str, role: AccountRole) -> Farmer | CocoonBuyer | None:
+async def _profile_by_id(profile_id: str, role: AccountRole) -> Farmer | CocoonBuyer | WormSupplier | None:
+    try:
+        object_id = PydanticObjectId(profile_id)
+    except (TypeError, ValueError):
+        return None
     if role == AccountRole.FARMER:
-        return await Farmer.find_one({"phone": phone})
-    return await CocoonBuyer.find_one({"phone": phone})
+        return await Farmer.get(object_id)
+    if role == AccountRole.BUYER:
+        return await CocoonBuyer.get(object_id)
+    if role == AccountRole.WORM_SUPPLIER:
+        return await WormSupplier.get(object_id)
+    return None
 
 
-async def _new_session(role: AccountRole, profile_id: str | None, phone: str | None, profile: dict) -> AuthenticatedProfile:
+async def _new_session(
+    role: AccountRole,
+    profile_id: str | None,
+    phone: str | None,
+    profile: dict,
+) -> AuthenticatedProfile:
     raw_token = secrets.token_urlsafe(32)
     expires_at = utcnow() + timedelta(hours=12)
     await AuthSession(
@@ -78,124 +78,148 @@ async def _new_session(role: AccountRole, profile_id: str | None, phone: str | N
     )
 
 
-def _profile_dict(profile: Farmer | CocoonBuyer) -> tuple[str, dict]:
+def _profile_dict(
+    profile: Farmer | CocoonBuyer | WormSupplier,
+    username: str | None = None,
+) -> tuple[str, dict]:
     if isinstance(profile, Farmer):
-        return str(profile.id), FarmerOut.from_doc(profile).model_dump(mode="json")
-    return str(profile.id), BuyerOut(
-        id=str(profile.id),
-        name=profile.name,
-        phone=profile.phone,
-        village=profile.village,
-        preferred_market_code=profile.preferred_market_code,
-    ).model_dump(mode="json")
-
-
-@router.post("/otp/request", response_model=OtpRequestOut)
-async def request_otp(payload: OtpRequestIn) -> OtpRequestOut:
-    _validate_role(payload.role)
-    phone = _normalise(payload.phone)
-    invite = await _invitation(phone, payload.role)
-    profile = await _profile_for(phone, payload.role)
-    now = utcnow()
-    recent = await OtpAttempt.find(
-        {"phone": phone, "role": payload.role.value, "requested_at": {"$gte": now - timedelta(hours=1)}}
-    ).sort("-requested_at").to_list()
-    if recent and (now - recent[0].requested_at).total_seconds() < OTP_COOLDOWN_SECONDS:
-        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Wait one minute before requesting another code.")
-    if len(recent) >= OTP_HOURLY_LIMIT:
-        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Too many OTP requests. Try again in an hour.")
-
-    settings = get_settings()
-    has_msg91_config = bool(settings.msg91_auth_key and settings.msg91_template_id)
-    has_partial_msg91_config = bool(settings.msg91_auth_key) != bool(settings.msg91_template_id)
-    if has_partial_msg91_config:
-        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Configure both MSG91_AUTH_KEY and MSG91_TEMPLATE_ID.")
-
-    expires_at = now + timedelta(minutes=OTP_TTL_MINUTES)
-    debug_code = None
-    code_hash = None
-    if has_msg91_config:
-        await send_otp(phone)
-        provider = "MSG91"
-    elif settings.dev_otp_mode and not settings.is_production:
-        debug_code = f"{secrets.randbelow(1_000_000):06d}"
-        code_hash = hashlib.sha256(debug_code.encode("ascii")).hexdigest()
-        provider = "DEV"
+        data = FarmerOut.from_doc(profile).model_dump(mode="json")
+    elif isinstance(profile, CocoonBuyer):
+        data = BuyerOut(
+            id=str(profile.id),
+            name=profile.name,
+            phone=profile.phone,
+            village=profile.village,
+            preferred_market_code=profile.preferred_market_code,
+        ).model_dump(mode="json")
     else:
-        raise HTTPException(
-            status.HTTP_503_SERVICE_UNAVAILABLE,
-            "SMS login is not configured. Set MSG91 credentials or enable local-only DEV_OTP_MODE.",
-        )
-
-    await OtpAttempt(
-        phone=phone,
-        role=payload.role,
-        provider=provider,
-        code_hash=code_hash,
-        expires_at=expires_at,
-    ).insert()
-    return OtpRequestOut(
-        message="Code sent." if provider == "MSG91" else "Local development code generated; do not enable this mode in production.",
-        needs_profile=profile is None,
-        expires_in_seconds=OTP_TTL_MINUTES * 60,
-        dev_otp=debug_code,
-    )
+        data = {
+            "id": str(profile.id),
+            "name": profile.name,
+            "phone": profile.phone,
+            "village": profile.village,
+            "taluk_cluster": profile.taluk_cluster,
+        }
+    if username:
+        data["username"] = username
+    return str(profile.id), data
 
 
-@router.post("/otp/verify", response_model=AuthenticatedProfile)
-async def verify_login_otp(payload: OtpVerifyIn) -> AuthenticatedProfile:
-    _validate_role(payload.role)
-    phone = _normalise(payload.phone)
-    invite = await _invitation(phone, payload.role)
-    now = utcnow()
-    challenge = await OtpAttempt.find(
-        {"phone": phone, "role": payload.role.value, "expires_at": {"$gt": now}}
-    ).sort("-requested_at").first_or_none()
-    if challenge is None:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Request a new code before signing in.")
-    if challenge.failed_attempts >= OTP_MAX_ATTEMPTS:
-        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Too many incorrect codes. Request a new one.")
+@router.post("/register", response_model=AuthenticatedProfile, status_code=status.HTTP_201_CREATED)
+async def register_account(payload: UsernameRegisterIn) -> AuthenticatedProfile:
+    if await UsernameCredential.find_one({"username": payload.username}):
+        raise HTTPException(status.HTTP_409_CONFLICT, "That username is already taken.")
 
-    if challenge.provider == "DEV":
-        supplied_hash = hashlib.sha256(payload.otp.encode("ascii")).hexdigest()
-        valid = bool(challenge.code_hash) and hmac.compare_digest(challenge.code_hash, supplied_hash)
-    else:
-        valid = await verify_otp(phone, payload.otp)
-    if not valid:
-        challenge.failed_attempts += 1
-        await challenge.save()
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "The code is incorrect or expired.")
-
-    profile = await _profile_for(phone, payload.role)
-    if profile is None and payload.role == AccountRole.FARMER:
+    if payload.role == AccountRole.FARMER:
         if payload.farmer_profile is None:
-            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Complete the farmer profile after phone verification.")
-        if _normalise(payload.farmer_profile.phone) != phone:
-            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Farmer profile phone must match the verified phone.")
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Farmer profile is required.")
         profile_data = payload.farmer_profile.model_dump()
-        profile_data["phone"] = phone
-        profile = Farmer(**profile_data)
-        await profile.insert()
-    elif profile is None:
+        profile_data["phone"] = _normalise(profile_data["phone"])
+        if await CocoonBuyer.find_one({"phone": profile_data["phone"]}) or await WormSupplier.find_one(
+            {"phone": profile_data["phone"]}
+        ):
+            raise HTTPException(status.HTTP_409_CONFLICT, "This phone number already belongs to another account.")
+        profile: Farmer | CocoonBuyer | WormSupplier = Farmer(**profile_data)
+    elif payload.role == AccountRole.BUYER:
         if payload.buyer_profile is None:
-            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Complete the buyer profile after phone verification.")
-        if payload.buyer_profile.preferred_market_code and not await CocoonMarket.find_one(
-            {"market_code": payload.buyer_profile.preferred_market_code, "is_active": True}
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Buyer profile is required.")
+        profile_data = payload.buyer_profile.model_dump()
+        if profile_data["preferred_market_code"] and not await CocoonMarket.find_one(
+            {"market_code": profile_data["preferred_market_code"], "is_active": True}
         ):
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Preferred market is not active.")
-        profile = CocoonBuyer(phone=phone, **payload.buyer_profile.model_dump())
-        await profile.insert()
+        profile_data["phone"] = _normalise(payload.buyer_profile.phone)
+        if await Farmer.find_one({"phone": profile_data["phone"]}) or await WormSupplier.find_one(
+            {"phone": profile_data["phone"]}
+        ):
+            raise HTTPException(status.HTTP_409_CONFLICT, "This phone number already belongs to another account.")
+        profile = CocoonBuyer(**profile_data)
+    elif payload.role == AccountRole.WORM_SUPPLIER:
+        if payload.supplier_profile is None:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Supplier profile is required.")
+        profile_data = payload.supplier_profile.model_dump()
+        profile_data["phone"] = _normalise(profile_data["phone"])
+        if await Farmer.find_one({"phone": profile_data["phone"]}) or await CocoonBuyer.find_one(
+            {"phone": profile_data["phone"]}
+        ):
+            raise HTTPException(status.HTTP_409_CONFLICT, "This phone number already belongs to another account.")
+        profile = WormSupplier(**profile_data)
+    else:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            "Choose a farmer, cocoon buyer, or worm supplier account.",
+        )
+
+    await profile.insert()
+    credential = UsernameCredential(
+        username=payload.username,
+        password_hash=hash_password(payload.password),
+        role=payload.role,
+        profile_id=str(profile.id),
+    )
+    try:
+        await credential.insert()
+    except DuplicateKeyError as exc:
+        await profile.delete()
+        raise HTTPException(status.HTTP_409_CONFLICT, "That username is already taken.") from exc
 
     if payload.role == AccountRole.BUYER and isinstance(profile, CocoonBuyer):
-        await CocoonSale.find({"buyer_phone": phone, "buyer_id": None}).update(
+        await CocoonSale.find({"buyer_phone": profile.phone, "buyer_id": None}).update(
             {"$set": {"buyer_id": str(profile.id)}}
         )
-    if invite.accepted_at is None:
-        invite.accepted_at = utcnow()
-        await invite.save()
-    await OtpAttempt.find({"phone": phone, "role": payload.role.value}).delete()
-    profile_id, profile_data = _profile_dict(profile)
-    return await _new_session(payload.role, profile_id, phone, profile_data)
+    profile_id, profile_data = _profile_dict(profile, payload.username)
+    return await _new_session(payload.role, profile_id, profile.phone, profile_data)
+
+
+@router.post("/password/login", response_model=AuthenticatedProfile)
+async def password_login(payload: PasswordLoginIn) -> AuthenticatedProfile:
+    credential = await UsernameCredential.find_one({"username": payload.username})
+    now = utcnow()
+    if credential is None:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Username or password is incorrect.")
+    if credential.locked_until and credential.locked_until > now:
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Too many failed sign-in attempts. Try again later.")
+    if not verify_password(payload.password, credential.password_hash):
+        credential.failed_attempts += 1
+        if credential.failed_attempts >= 5:
+            credential.locked_until = now + timedelta(minutes=15)
+            credential.failed_attempts = 0
+        await credential.save()
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Username or password is incorrect.")
+
+    credential.failed_attempts = 0
+    credential.locked_until = None
+    await credential.save()
+    profile = await _profile_by_id(credential.profile_id, credential.role)
+    if profile is None:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Account no longer exists.")
+    profile_id, profile_data = _profile_dict(profile, credential.username)
+    return await _new_session(credential.role, profile_id, profile.phone, profile_data)
+
+
+@router.post("/credentials")
+async def setup_credentials(
+    payload: CredentialSetupIn,
+    session: AuthSession = Depends(get_current_session),
+) -> dict[str, str]:
+    if session.role not in (AccountRole.FARMER, AccountRole.BUYER) or session.profile_id is None:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Only farmer and cocoon buyer accounts can set login credentials.")
+    if await UsernameCredential.find_one({"role": session.role.value, "profile_id": session.profile_id}):
+        raise HTTPException(status.HTTP_409_CONFLICT, "This account already has a username and password.")
+    profile = await _profile_by_id(session.profile_id, session.role)
+    if profile is None:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Account no longer exists.")
+    credential = UsernameCredential(
+        username=payload.username,
+        password_hash=hash_password(payload.password),
+        role=session.role,
+        profile_id=session.profile_id,
+    )
+    try:
+        await credential.insert()
+    except DuplicateKeyError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, "That username is already taken.") from exc
+    return {"username": credential.username}
 
 
 @router.post("/admin/login", response_model=AuthenticatedProfile)
@@ -214,10 +238,13 @@ async def current_profile(session: AuthSession = Depends(get_current_session)) -
         return {"role": session.role.value, "profile": {"name": "Administrator"}}
     if session.profile_id is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Session has no account profile.")
-    profile = await _profile_for(session.phone or "", session.role)
-    if profile is None or str(profile.id) != session.profile_id:
+    profile = await _profile_by_id(session.profile_id, session.role)
+    if profile is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Account no longer exists.")
-    _, profile_data = _profile_dict(profile)
+    credential = await UsernameCredential.find_one(
+        {"role": session.role.value, "profile_id": session.profile_id}
+    )
+    _, profile_data = _profile_dict(profile, credential.username if credential else None)
     return {"role": session.role.value, "profile": profile_data}
 
 
@@ -225,53 +252,3 @@ async def current_profile(session: AuthSession = Depends(get_current_session)) -
 async def logout(session: AuthSession = Depends(get_current_session)) -> Response:
     await session.delete()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
-
-
-@admin_router.post("/invitations", response_model=InvitationOut, status_code=status.HTTP_201_CREATED)
-async def create_invitation(
-    payload: InvitationCreate,
-    _: None = Depends(require_admin_key),
-) -> InvitationOut:
-    _validate_role(payload.role)
-    phone = _normalise(payload.phone)
-    conflicting_profile = (
-        await CocoonBuyer.find_one({"phone": phone})
-        if payload.role == AccountRole.FARMER
-        else await Farmer.find_one({"phone": phone})
-    )
-    if conflicting_profile is not None:
-        raise HTTPException(status.HTTP_409_CONFLICT, "This phone already belongs to the other account role.")
-    current = await AccountInvitation.find_one({"phone": phone})
-    now = utcnow()
-    expires_at = now + timedelta(days=INVITATION_TTL_DAYS)
-    if current and current.accepted_at is not None:
-        raise HTTPException(status.HTTP_409_CONFLICT, "This phone already has an accepted account invitation.")
-    if current:
-        current.role = payload.role
-        current.created_at = now
-        current.expires_at = expires_at
-        await current.save()
-        invitation = current
-    else:
-        invitation = AccountInvitation(phone=phone, role=payload.role, expires_at=expires_at)
-        await invitation.insert()
-    return InvitationOut(
-        phone=invitation.phone,
-        role=invitation.role,
-        expires_at=invitation.expires_at.isoformat(),
-        accepted=invitation.accepted_at is not None,
-    )
-
-
-@admin_router.get("/invitations", response_model=list[InvitationOut])
-async def list_invitations(_: None = Depends(require_admin_key)) -> list[InvitationOut]:
-    invitations = await AccountInvitation.find_all().sort("-created_at").limit(100).to_list()
-    return [
-        InvitationOut(
-            phone=item.phone,
-            role=item.role,
-            expires_at=item.expires_at.isoformat(),
-            accepted=item.accepted_at is not None,
-        )
-        for item in invitations
-    ]
