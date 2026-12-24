@@ -1,4 +1,4 @@
-//name: Scheduled data pipelines
+\\name: Scheduled data pipelines
 
 on:
   schedule:
