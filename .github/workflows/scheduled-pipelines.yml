@@ -1,4 +1,4 @@
-name: Scheduled data pipelines
+*/name: Scheduled data pipelines
 
 on:
   schedule:
@@ -71,4 +71,4 @@ jobs:
             exit 1
           fi
       - name: Ingest daily cocoon prices
-        run: python jobs/ingest_prices.py
+        run: python jobs/ingest_prices.py*/
