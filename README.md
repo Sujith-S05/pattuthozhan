@@ -44,7 +44,7 @@ market tools, and local support into one role-based workspace.
 - **Price and grading tools:** View available cocoon-price data and use the cocoon
   image pre-grader. The pre-grader is indicative—not an official grade.
 
-## Project structure
+## Project structure.
 
 ```text
 .
