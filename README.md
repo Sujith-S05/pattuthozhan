@@ -18,7 +18,7 @@ PattuThozhan (TN-SeriSmart) is a bilingual web app for Tamil Nadu's bivoltine
 sericulture ecosystem. It brings crop planning, farmer passbooks, DFL ordering,
 market tools, and local support into one role-based workspace.
 
-## What you can do
+## What you can do 
 
 | Workspace | Highlights |
 | --- | --- |
