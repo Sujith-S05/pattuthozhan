@@ -6,7 +6,7 @@
 
   <a href="https://sujith-s05.github.io/pattuthozhan/">Open the app</a>
 </div>
- 
+  
 <p align="center">
   <img alt="Built with FastAPI" src="https://img.shields.io/badge/API-FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white">
   <img alt="Built with React" src="https://img.shields.io/badge/Web-React-149ECA?style=for-the-badge&logo=react&logoColor=white">
