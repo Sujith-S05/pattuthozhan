@@ -5,7 +5,7 @@
   <p>Farmer tools, local support, and market information — in Tamil and English.</p>
 
   <a href="https://sujith-s05.github.io/pattuthozhan/">Open the app</a>
-</div> 
+</div>  
    
 <p align="center">
   <img alt="Built with FastAPI" src="https://img.shields.io/badge/API-FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white">
